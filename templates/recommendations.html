@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Your Recommendations</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <h1>Your Recommended Courses</h1>
+  <pre class="recommendations">{{ recommendations }}</pre>
+  <div class="footer-actions">
+    <a href="/" class="btn secondary">← Back</a>
+  </div>
+</body>
+</html>
