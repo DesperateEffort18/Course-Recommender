@@ -101,7 +101,7 @@ You are an academic advisor for UMass CS. Based on the student's interests {inte
 recommend 5 courses from the list below. Exclude any already taken (they've been removed).
 For each recommendation, provide:
 
-- Title (as is from the list)
+- Title (as it is from the list)
 - Estimated difficulty (1–5)
 - One-sentence reason referencing the course content
 - If helpful, mention instructor
