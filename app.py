@@ -98,13 +98,14 @@ def recommend():
         llm = ChatOpenAI(temperature=0, model="gpt-4o-mini")
         prompt = f"""
 You are an academic advisor for UMass CS. Based on the student's interests {interests},
-recommend 5 courses from the list below. Exclude any already taken (they've been removed).
+recommend 5 courses from the list below. Exclude any already taken (they've been removed). 
 For each recommendation, provide:
 
-- Title (as it is from the list)
-- Estimated difficulty (1–5)
+- Title (as-is from the list)
+- number of credits
 - One-sentence reason referencing the course content
 - If helpful, mention instructor
+- For each course provided, identify required prerequisites for cs majors by specifying what classes are needed. If no prerequisites are listed, instead provide a short description of what background knowledge or skills would be beneficial to know before taking the course.
 
 Courses to choose from (title, instructor, description):
 {compact_courses}
