@@ -110,7 +110,7 @@ For each recommendation, provide:
 Courses to choose from (title, instructor, description):
 {compact_courses}
 
-Return as clean, human-readable bullet points.
+Return as clean, human readable bullet points.
 """
         try:
             ai_text = llm.invoke(prompt).content
