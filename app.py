@@ -97,7 +97,7 @@ def recommend():
 
         llm = ChatOpenAI(temperature=0, model="gpt-4o-mini")
         prompt = f"""
-You are an academic advisor for UMass CS. Based on the student's interests {interests},
+You are an academic advisor for UMass Computer science. Based on the student's interests {interests},
 recommend 5 courses from the list below. Exclude any already taken (they've been removed). 
 For each recommendation, provide:
 
