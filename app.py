@@ -1,5 +1,6 @@
 import os
 import json
+import re
 from flask import Flask, render_template, request
 from dotenv import load_dotenv
 
@@ -24,10 +25,116 @@ with open("courses.json", "r", encoding="utf-8") as f:
     COURSE_LIST = json.load(f)
 
 
+def parse_ai_response(text):
+    """
+    Parse AI response text into structured course recommendations.
+    Handles both formatted text responses with **Title:** format and other variations.
+    """
+    courses = []
+    
+    # Split text into potential course blocks (separated by double newlines or numbered lists)
+    # Try multiple splitting strategies
+    blocks = re.split(r'\n\s*\n\s*\n|(?=\*\*Title:|\d+\.\s*\*\*Title:|Title:)', text, flags=re.IGNORECASE)
+    
+    for block in blocks:
+        if not block.strip() or len(block.strip()) < 20:
+            continue
+            
+        course = {}
+        
+        # Extract title - handle both **Title:** and Title: formats
+        title_patterns = [
+            r'\*\*Title:\*\*\s*(.+?)(?:\n|$)',
+            r'Title:\s*(.+?)(?:\n|$)',
+            r'\*\*Title:\s*(.+?)(?:\n|$)',
+        ]
+        for pattern in title_patterns:
+            title_match = re.search(pattern, block, re.IGNORECASE | re.MULTILINE)
+            if title_match:
+                course['title'] = title_match.group(1).strip().strip('*')
+                break
+        
+        # Extract credits - handle both **Credits:** and Credits: formats
+        credits_patterns = [
+            r'\*\*Credits?:\*\*\s*(\d+)',
+            r'Credits?:\s*(\d+)',
+            r'\*\*Credits?:\s*(\d+)',
+        ]
+        for pattern in credits_patterns:
+            credits_match = re.search(pattern, block, re.IGNORECASE)
+            if credits_match:
+                course['credits'] = int(credits_match.group(1))
+                break
+        
+        # Extract reason
+        reason_patterns = [
+            r'\*\*Reason:\*\*\s*(.+?)(?:\n\s*\*\*(?:Instructor|Prerequisite)|$)',
+            r'Reason:\s*(.+?)(?:\n\s*(?:Instructor|Prerequisite)|$)',
+            r'\*\*Reason:\s*(.+?)(?:\n\s*\*\*(?:Instructor|Prerequisite)|$)',
+        ]
+        for pattern in reason_patterns:
+            reason_match = re.search(pattern, block, re.IGNORECASE | re.DOTALL)
+            if reason_match:
+                course['reason'] = reason_match.group(1).strip().strip('*')
+                break
+        
+        # Extract instructor
+        instructor_patterns = [
+            r'\*\*Instructor:\*\*\s*(.+?)(?:\n\s*\*\*Prerequisite|$)',
+            r'Instructor:\s*(.+?)(?:\n\s*Prerequisite|$)',
+            r'\*\*Instructor:\s*(.+?)(?:\n\s*\*\*Prerequisite|$)',
+        ]
+        for pattern in instructor_patterns:
+            instructor_match = re.search(pattern, block, re.IGNORECASE | re.DOTALL)
+            if instructor_match:
+                course['instructor'] = instructor_match.group(1).strip().strip('*')
+                break
+        
+        # Extract prerequisites
+        prereq_patterns = [
+            r'\*\*Prerequisites?:\*\*\s*(.+?)(?:\n\n|\n\s*(?:\d+\.|\*\*Title:)|$)',
+            r'Prerequisites?:\s*(.+?)(?:\n\n|\n\s*(?:\d+\.|Title:)|$)',
+            r'\*\*Prerequisites?:\s*(.+?)(?:\n\n|\n\s*(?:\d+\.|\*\*Title:)|$)',
+        ]
+        for pattern in prereq_patterns:
+            prereq_match = re.search(pattern, block, re.IGNORECASE | re.DOTALL)
+            if prereq_match:
+                course['prerequisites'] = prereq_match.group(1).strip().strip('*')
+                break
+        
+        # Only add course if we found at least a title
+        if course.get('title'):
+            courses.append(course)
+    
+    # If parsing failed, try a simpler approach - look for course codes
+    if not courses:
+        course_code_pattern = r'([A-Z]+\s+\d+[A-Z]?(?::|\s)[^\n]+)'
+        matches = list(re.finditer(course_code_pattern, text))
+        for match in matches[:5]:
+            title = match.group(1).strip().rstrip(':')
+            start = match.start()
+            # Find the end of this course block
+            next_match_start = matches[matches.index(match) + 1].start() if matches.index(match) + 1 < len(matches) else len(text)
+            block_text = text[start:next_match_start]
+            
+            course = {'title': title}
+            
+            # Try to extract credits
+            cred_match = re.search(r'(\d+)\s*credits?', block_text, re.IGNORECASE)
+            if cred_match:
+                course['credits'] = int(cred_match.group(1))
+            else:
+                course['credits'] = 3  # default
+            
+            courses.append(course)
+    
+    return courses[:5]
+
+
 def simple_keyword_rank(courses, interests):
     """
     Fallback ranking: count keyword matches in title/description.
-    Returns top 5 with naive difficulty estimates.
+    Returns top 5 with structured format.
     """
     interests = [kw.strip().lower() for kw in interests if kw.strip()]
     scored = []
@@ -38,22 +145,24 @@ def simple_keyword_rank(courses, interests):
     scored.sort(key=lambda x: x[0], reverse=True)
     top = [c for s, c in scored[:5]]
 
-    # Add naive difficulty (length-based heuristic)
+    # Format as structured recommendations
+    recommendations = []
     for item in top:
-        desc_len = len(item.get("description", ""))
-        if desc_len > 800:
-            diff = 5
-        elif desc_len > 500:
-            diff = 4
-        elif desc_len > 300:
-            diff = 3
-        elif desc_len > 150:
-            diff = 2
-        else:
-            diff = 1
-        item["difficulty"] = diff
-        item["reason"] = "Matches your interests" if interests else "General recommendation"
-    return top
+        # Extract credits from description if available
+        credits = 3  # default
+        desc = item.get("description", "")
+        cred_match = re.search(r'(\d+)\s*credits?', desc, re.IGNORECASE)
+        if cred_match:
+            credits = int(cred_match.group(1))
+        
+        recommendations.append({
+            "title": item.get("title", "N/A"),
+            "credits": credits,
+            "reason": "Matches your interests: " + ", ".join(interests) if interests else "General recommendation",
+            "instructor": item.get("instructor", "N/A"),
+            "prerequisites": "See course description for prerequisites" if item.get("description") else "No prerequisites listed"
+        })
+    return recommendations
 
 
 @app.route("/", methods=["GET"])
@@ -98,38 +207,43 @@ def recommend():
         llm = ChatOpenAI(temperature=0, model="gpt-4o-mini")
         prompt = f"""
 You are an academic advisor for UMass Computer science. Based on the student's interests {interests},
-recommend 5 courses from the list below. Exclude any already taken (they've been removed). 
-For each recommendation, provide:
+recommend exactly 5 courses from the list below. Exclude any already taken (they've been removed). 
+For each recommendation, provide the following information in this exact format:
 
-- Title (as it is from the list)
-- number of credits
-- One-sentence reason referencing the course content
-- If helpful, mention instructor
-- For each course provided, identify required prerequisites for cs majors by specifying what classes are needed. If no prerequisites are listed, instead provide a short description of what background knowledge or skills would be beneficial to know before taking the course.
+**Title:** [exact title from the list]
+**Credits:** [number of credits]
+**Reason:** [one-sentence reason referencing the course content and how it relates to the student's interests]
+**Instructor:** [instructor name from the list]
+**Prerequisites:** [required prerequisites for cs majors. If no prerequisites are listed in the description, provide a short description of what background knowledge or skills would be beneficial to know before taking the course]
 
 Courses to choose from (title, instructor, description):
-{compact_courses}
+{json.dumps(compact_courses[:50], indent=2)}
 
-Return as clean, human readable bullet points.
+Return each course recommendation separated by two blank lines. Use the exact format shown above with **Title:**, **Credits:**, **Reason:**, **Instructor:**, and **Prerequisites:** labels.
 """
         try:
             ai_text = llm.invoke(prompt).content
-            return render_template("recommendations.html", recommendations=ai_text)
+            parsed_courses = parse_ai_response(ai_text)
+            
+            # If parsing failed, use the raw text but try to extract at least titles
+            if not parsed_courses:
+                # Fallback: create basic structure from text
+                parsed_courses = [{"title": "See recommendations below", "raw_text": ai_text}]
+            
+            return render_template("recommendations.html", 
+                                 courses=parsed_courses, 
+                                 interests=interests,
+                                 raw_text=ai_text if not parsed_courses else None)
         except Exception as e:
             # On any AI error, fall back
             print("AI error, falling back:", e)
 
     # Fallback (no API key or import fail): simple keyword ranking
-    top = simple_keyword_rank(available, interests)
-    # Render a readable fallback
-    lines = []
-    for item in top:
-        lines.append(
-            f"- {item.get('title')} — Difficulty: {item.get('difficulty', 'N/A')} — "
-            f"{item.get('reason', '')} — Instructor: {item.get('instructor', 'N/A')}"
-        )
-    text = "\n".join(lines) if lines else "No recommendations found."
-    return render_template("recommendations.html", recommendations=text)
+    recommendations = simple_keyword_rank(available, interests)
+    return render_template("recommendations.html", 
+                         courses=recommendations, 
+                         interests=interests,
+                         raw_text=None)
 
 
 if __name__ == "__main__":
