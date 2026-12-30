@@ -1,0 +1,43 @@
+/**
+ * Plain-language interests and the courses a student would expect to see.
+ * Written from the catalog's titles before the ranking was tuned. A pattern matches
+ * against 'CODE Title'. About half avoid the catalog's own wording on purpose.
+ */
+export const QUERIES: { query: string; relevant: RegExp }[] = [
+  { query: 'artificial intelligence', relevant: /artificial intelligence|machine learning|\bAI\b|neural|robot|natural language|computer vision|artifical/i },
+  { query: 'stock market investing', relevant: /invest|securit|portfolio|stock|financial market|equity|FINANCE 3|asset|derivative|hedge/i },
+  { query: 'climate change', relevant: /climat|global change|warming|sustainab|atmospher|environmental (policy|econ)|meteorolog/i },
+  { query: 'disease outbreaks', relevant: /epidem|disease|infecti|pathogen|virolog|virus|immun|outbreak|parasit|microb/i },
+  { query: 'making movies', relevant: /film|cinema|video|movie|screenwrit|production|documentary/i },
+  { query: 'criminal justice', relevant: /crim|justice|law|police|prison|court|punish|devian/i },
+  { query: 'how the brain works', relevant: /neuro|brain|cogniti|psychobiolog|NEURO|behavio/i },
+  { query: 'video games', relevant: /game|gaming|interactive|animation|computer graphics|play/i },
+  { query: 'taking care of animals', relevant: /animal|veterin|zoolog|equine|livestock|companion|dairy|poultry|canine/i },
+  { query: 'starting a business', relevant: /entrepreneur|small business|venture|new business|startup|business plan|business model|innovation/i },
+  { query: 'world war two', relevant: /war|holocaust|nazi|hitler|fascis|military|20th|twentieth/i },
+  { query: 'mental illness', relevant: /psychopathol|mental|abnormal|clinical psych|psychiatr|disorder|stress|counsel|depress/i },
+  { query: 'farming and food production', relevant: /farm|agricult|crop|food|vegetable|livestock|soil|hortic|garden/i },
+  { query: 'building bridges', relevant: /structur|bridge|steel|concrete|CE-ENGIN|construction|geotech|strength of material/i },
+  { query: 'creative writing', relevant: /writ|poetry|fiction|storytell|nonfiction|narrative/i },
+  { query: 'black history', relevant: /AFROAM|afr|black|slavery|civil rights|race|reconstruction/i },
+  { query: 'gender and feminism', relevant: /gender|femini|women|sexual|queer|WGSS|masculin/i },
+  { query: 'ancient rome and greece', relevant: /CLASSICS|GREEK|LATIN|roman|rome|greek|ancient|pompeii/i },
+  { query: 'data analysis', relevant: /data|statistic|econometric|analytics|regression|quantitative/i },
+  { query: 'hacking and cybersecurity', relevant: /secur|cyber|forensic|reverse engineering|crypto|exploit|privacy|hack/i },
+  { query: 'space and planets', relevant: /ASTRON|astro|planet|solar|galax|cosmo|space|star/i },
+  { query: 'immigration', relevant: /migra|border|refugee|citizenship|diaspora|latin[oax]|ethnic/i },
+  { query: 'nutrition and healthy eating', relevant: /nutrit|food|diet|eating|obes|health|metabol/i },
+  { query: 'advertising', relevant: /advertis|marketing|brand|consumer|promotion|public relations|MARKETNG|media/i },
+  { query: 'poverty and inequality', relevant: /inequal|poverty|class|welfare|stratif|labor|econom.* (racism|justice)|social justice|discriminat/i },
+  { query: 'renewable energy', relevant: /energy|solar|wind|sustainab|power|fuel|turbine/i },
+  { query: 'child development', relevant: /child|developmental|infan|adolesc|lifespan|early childhood|human development|kid/i },
+  { query: 'oceans and marine life', relevant: /ocean|marine|fish|coast|aqua|sea\b|estuar/i },
+  { query: 'philosophy of right and wrong', relevant: /ethic|moral|justice|PHIL|good and evil|values/i },
+  { query: 'sports coaching', relevant: /sport|coach|athlet|exercise|training|KIN |fitness/i },
+  { query: 'web development', relevant: /web|software|internet|programming|user experience|interface|scalable/i },
+  { query: 'supreme court and constitution', relevant: /constitution|court|law|legal|civil libert|rights|judicial/i },
+  { query: 'genetics', relevant: /genet|genom|DNA|molecular|hered|evolution/i },
+  { query: 'designing buildings', relevant: /ARCH|architect|building|design|construct|urban/i },
+  { query: 'negotiation and leadership', relevant: /negotiat|leader|conflict|organizational|bargain|management/i },
+  { query: 'hotels and restaurants', relevant: /HT-MGT|hotel|hospital|lodging|restaurant|food service|beverage|touris/i },
+];

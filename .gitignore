@@ -1,5 +1,9 @@
-# Virtual environments
+node_modules/
+dist/
 .venv/
 venv/
-.venv
+__pycache__/
+pipeline/.cache/
 .env
+package/
+*.tgz

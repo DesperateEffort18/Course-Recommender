@@ -1,8 +1,0 @@
-flask
-beautifulsoup4
-requests
-langchain
-langchain-openai
-python-dotenv
-types-requests
-types-beautifulsoup4
