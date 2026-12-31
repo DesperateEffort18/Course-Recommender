@@ -16,8 +16,9 @@ import numpy as np
 from crawl import BASE, CICS_TERMS, EDITION
 from parse import (
     CHAPTER_SUBJECT, GEN_ED, NUM, Codes, load_subjects, manifest, page_lines,
-    parse_cics, parse_course_page, parse_gen_ed_list, prereq_groups,
+    parse_cics, parse_course_page, parse_gen_ed_list, parse_title, prereq_groups,
 )
+from requirements import load as load_requirements
 
 OUT = Path(__file__).parent.parent / "public" / "data"
 VOCAB_SIZE = 20_000
@@ -78,33 +79,66 @@ def linked_line(text: str, subject: str | None, codes: Codes, known: dict) -> di
     return {"t": text, **({"c": refs} if refs else {})}
 
 
-def build_programs(codes: Codes, courses: dict) -> list[dict]:
-    programs = []
-    for chapter in manifest():
-        subject = CHAPTER_SUBJECT.get(chapter["name"])
-        if "Advising" in chapter["name"]:  # pre-med, pre-law and pre-vet are not majors
-            continue
-        for href, title in chapter["pages"]:
-            if re.search(r"\bMinors?\b", title):
-                kind = "Minor"
-            elif re.search(r"\bMajors?\b|Bachelor of Science|Associate of Science", title) and "Admission" not in title:
-                kind = "Associate" if "Associate" in title else "Major"
-            else:
+def hand_read_prereqs() -> dict[str, list[list[str]]]:
+    lines = (Path(__file__).parent / "prereqs.txt").read_text("utf-8").splitlines()
+    pairs = (line.split(": ") for line in lines if line and not line.startswith("#"))
+    return {code: [[c.strip() for c in g.split("|")] for g in groups.split(",")] for code, groups in pairs}
+
+
+def add_missing_courses(programs: list[dict], codes: Codes, courses: dict) -> list[str]:
+    """Some departments name a course in their requirements but not in their course list. Returns untitled codes."""
+    needed = {c: p for p in programs for s in p["sections"] for r in s["rules"] for c in r.get("of", []) if c not in courses}
+    page_titles: dict[str, dict] = {}
+    for page in {p["page"] for p in programs}:
+        for text in page_lines(page + ".html"):
+            text = re.sub(r"[\[(]\s*pre-?req[^\])]*[\])]", "", text, flags=re.I)
+            spans = codes.spans(text)
+            if len(spans) != 1 or re.sub(r"\W", "", text[: spans[0][0]]):
                 continue
-            lines = []
-            for raw in page_lines(href):
+            rest = text[spans[0][1]:]
+            found = parse_title(re.sub(r"^[*\s:.,\u2013\u2014-]+", "", rest), (3.0, 3.0))
+            if found:
+                found["title"] = re.sub(r"^\(or[^)]*\)\s*|^/\w+ \d+\w*:?\s*|\s+(?:OR|\d)$", "", found["title"])
+            if found and not re.search(r"\bor\b$|^or\b|^(?:is|and|will|must|can)\b", found["title"]) and len(found["title"]) < 110:
+                page_titles.setdefault(spans[0][2], {**found, "page": page})
+    untitled = []
+    for code, program in needed.items():
+        subject, number = code.rsplit(" ", 1)
+        found = page_titles.get(code)
+        if not found:
+            untitled.append(code)
+            found = {"title": "Title not listed in the guide", "untitled": True, "credits": [3.0, 3.0],
+                     "genEd": [], "terms": [], "page": program["page"]}
+        courses[code] = {
+            "code": code, "subject": subject, "number": number, "title": found["title"], "credits": found["credits"],
+            "genEd": found["genEd"], "terms": found["terms"], "offered": [], "url": f"{BASE}{found['page']}.html",
+            **({"untitled": True} if found.get("untitled") else {})}
+    return untitled
+
+
+def build_programs(entries: list[dict], codes: Codes, courses: dict) -> tuple[list[dict], dict]:
+    """The programs a student can pick, and the official text of each catalog page they come from."""
+    from requirements import subject_of
+    shared = Counter(e["page"] for e in entries)
+    programs, pages = [], {}
+    for e in entries:
+        page = e["page"]
+        subject = subject_of(page)
+        slug = re.sub(r"[^a-z]+", "-", e["name"].lower()).strip("-")
+        for s in e["sections"]:
+            seen = set()
+            s["rules"] = [r for r in s["rules"] if (key := json.dumps(r)) not in seen and not seen.add(key)]
+        programs.append({
+            "id": page if shared[page] == 1 else f"{page}-{slug}", "name": e["name"], "kind": e["kind"],
+            "subject": subject, "page": page, "url": f"{BASE}{page}.html",
+            **({"options": e["options"]} if e["options"] else {}), "sections": e["sections"]})
+        if page not in pages:
+            pages[page] = []
+            for raw in page_lines(page + ".html"):
                 heading = raw.startswith("## ")
                 line = linked_line(raw[3:] if heading else raw, None if heading else subject, codes, courses)
-                lines.append({**line, **({"h": 1} if heading else {})})
-            if sum(len(x["t"]) for x in lines) < 150:
-                continue
-            name = re.sub(r"\s*\(Associate's Degree\)", "", chapter["name"])
-            programs.append({
-                "id": href.removesuffix(".html"), "name": name, "kind": kind, "subject": subject,
-                "url": BASE + href, "lines": lines,
-                "courses": list(dict.fromkeys(r[2] for x in lines for r in x.get("c", []))),
-            })
-    return sorted(programs, key=lambda p: (p["name"], p["kind"]))
+                pages[page].append({**line, **({"h": 1} if heading else {})})
+    return sorted(programs, key=lambda p: (p["name"], p["kind"])), pages
 
 
 def build_vectors(courses: list[dict], subjects: dict, source: Path) -> dict:
@@ -116,7 +150,7 @@ def build_vectors(courses: list[dict], subjects: dict, source: Path) -> dict:
     docs = []
     for c in courses:
         weights = Counter()
-        for w in tokens(c["title"]):
+        for w in [] if c.get("untitled") else tokens(c["title"]):
             weights[w] += 3
         for w in tokens(subjects[c["subject"]]):
             weights[w] += 1
@@ -155,17 +189,22 @@ def main() -> None:
     subjects = load_subjects()
     codes = Codes(subjects)
     found = build_courses(codes)
+    entries, problems = load_requirements()
+    if problems:
+        sys.exit("\n".join(problems))
+    untitled = add_missing_courses(entries, codes, found)
     courses = sorted(found.values(), key=lambda c: (c["subject"], c["number"]))
-    programs = build_programs(codes, found)
+    programs, pages = build_programs(entries, codes, found)
 
+    by_hand = hand_read_prereqs()
     records = []
     for c in courses:
         lo, hi = c["credits"]
         record = {
-            "code": c["code"], "title": c["title"], "credits": [lo, hi], "genEd": c["genEd"],
+            "code": c["code"], "title": c["title"], "untitled": c.get("untitled"), "credits": [lo, hi], "genEd": c["genEd"],
             "terms": c["terms"], "offered": c["offered"], "url": c["url"],
             "description": c.get("description", ""), "instructor": c.get("instructor", ""),
-            "prereq": c.get("prereq", ""), "prereqGroups": prereq_groups(c.get("prereq", ""), codes),
+            "prereq": c.get("prereq", ""), "prereqGroups": by_hand.get(c["code"]) or prereq_groups(c.get("prereq", ""), codes),
         }
         records.append({k: v for k, v in record.items() if v})
     used = {c["subject"] for c in courses}
@@ -178,11 +217,13 @@ def main() -> None:
         json.dumps(value, ensure_ascii=False, separators=(",", ":")), "utf-8")
     write("courses.json", data)
     write("programs.json", programs)
+    write("pages.json", pages)
     write("vectors.json", build_vectors(courses, subjects, Path(sys.argv[1])))
     kinds = Counter(p["kind"] for p in programs)
     print(f"{len(records)} courses in {len(used)} subjects; {dict(kinds)}; "
           f"{sum('description' in r for r in records)} with descriptions, "
-          f"{sum('prereqGroups' in r for r in records)} with checkable prerequisites")
+          f"{sum('prereqGroups' in r for r in records)} with checkable prerequisites; "
+          f"{len(untitled)} named without a title: {' '.join(untitled)}")
 
 
 if __name__ == "__main__":

@@ -1,13 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { checkPlan, creditRange, decodePlan, encodePlan, nextSemesters } from '../src/lib/plan';
+import { checkPlan, creditRange, decodePlan, encodePlan, findCodes, nextSemesters, readChoices, semestersBetween } from '../src/lib/plan';
 import { checkPrereqs } from '../src/lib/prereq';
 import { CourseSearch, stem, tokenize, Vectors } from '../src/lib/search';
-import type { CatalogData, Course, Program } from '../src/lib/types';
+import type { CatalogData, Course, PageLine, Program } from '../src/lib/types';
 
 const load = (name: string) => JSON.parse(readFileSync(`public/data/${name}.json`, 'utf8'));
 const data: CatalogData = load('courses');
 const programs: Program[] = load('programs');
+const pages: Record<string, PageLine[]> = load('pages');
+const byId = new Map(programs.map((p) => [p.id, p]));
 const byCode = new Map(data.courses.map((c) => [c.code, c]));
 const search = new CourseSearch(data.courses, data.subjects);
 search.vectors = new Vectors(load('vectors'));
@@ -30,15 +32,28 @@ describe('data', () => {
   });
   it('only links programs to courses that exist, at the right place in the text', () => {
     for (const p of programs)
-      for (const line of p.lines)
+      for (const line of pages[p.page])
         for (const [start, end, code] of line.c ?? []) {
           expect(byCode.has(code), code).toBe(true);
           expect(line.t.slice(start, end)).toContain(code.split(' ').at(-1)!.slice(0, 3));
         }
   });
+  it('only requires courses that exist, and only offers options a program has', () => {
+    expect(new Set(programs.map((p) => p.id)).size).toBe(programs.length);
+    for (const p of programs)
+      for (const s of p.sections) {
+        for (const o of s.only ?? []) expect(p.options?.[o], p.name).toBeTruthy();
+        for (const r of s.rules) {
+          if ('note' in r) continue;
+          if (r.of) expect(r.of.length, `${p.name}: ${r.label}`).toBeGreaterThanOrEqual(r.need);
+          for (const c of r.of ?? []) expect(byCode.has(c), c).toBe(true);
+          for (const x of r.any ?? []) expect(data.subjects[x], `${p.name}: ${x}`).toBeTruthy();
+        }
+      }
+  });
   it('matches known catalog facts', () => {
     expect(byCode.get('ECON 103')).toMatchObject({ title: 'Introduction to Microeconomics', credits: [4, 4], genEd: ['SB'] });
-    expect(programs.find((p) => p.name === 'Economics' && p.kind === 'Major')!.courses).toContain('ECON 203');
+    expect(JSON.stringify(programs.find((p) => p.name === 'Economics' && p.kind === 'Major')!.sections)).toContain('ECON 203');
   });
 });
 
@@ -52,7 +67,7 @@ describe('search', () => {
     expect(search.search('E&C-ENG 361')[0].course.code).toBe('E&C-ENG 361');
   });
   it('prefers the student\'s own subject', () => {
-    const top = search.search('machine learning', { subject: 'COMPSCI', taken: new Set(['CICS 210']) }, 5).map((r) => r.course.code);
+    const top = search.search('machine learning', { subjects: new Set(['COMPSCI']), taken: new Set(['CICS 210']) }, 5).map((r) => r.course.code);
     expect(top).toContain('COMPSCI 389');
     expect(top).toContain('COMPSCI 589');
   });
@@ -101,6 +116,9 @@ describe('prerequisites', () => {
     expect(checkPrereqs(algorithms, ['CICS 210', 'COMPSCI 250']).kind).toBe('met');
     expect(checkPrereqs(algorithms, ['CICS 210']).kind).toBe('missing');
   });
+  it("doesn't call a placement-test alternative missing", () => {
+    expect(checkPrereqs(byCode.get('CICS 110')!, []).kind).toBe('text');
+  });
 });
 
 describe('plan', () => {
@@ -117,9 +135,20 @@ describe('plan', () => {
   it('adds credit ranges', () => expect(creditRange(['ECON 103', 'ENGLISH 140'], byCode)).toEqual([7, 8]));
   it('round-trips a share link and drops anything unknown', () => {
     const plan = [{ name: 'Fall 2027', courses: ['ECON 103', 'FAKE 999'] }, { name: '<b>', courses: [] }];
-    expect(decodePlan(encodePlan(plan, ['E&C-ENG 361'], 'Page1'), byCode)).toEqual({
-      plan: [{ name: 'Fall 2027', courses: ['ECON 103'] }], taken: ['E&C-ENG 361'], program: 'Page1',
+    const link = encodePlan(plan, ['E&C-ENG 361'], [{ id: 'Page26088', option: 1 }, { id: 'nope', option: 0 }]);
+    expect(decodePlan(link, byCode, byId)).toEqual({
+      plan: [{ name: 'Fall 2027', courses: ['ECON 103'] }], taken: ['E&C-ENG 361'], choices: [{ id: 'Page26088', option: 1 }],
     });
-    expect(decodePlan('garbage', byCode)).toBeNull();
+    expect(decodePlan('garbage', byCode, byId)).toBeNull();
   });
+  it('reads the single program that older links and browsers saved', () => {
+    expect(readChoices('Page26088', byId)).toEqual([{ id: 'Page26088', option: 0 }]);
+    expect(readChoices('', byId)).toEqual([]);
+    const old = btoa(encodeURIComponent(JSON.stringify([[['Fall 2027', ['ECON 103']]], [], 'Page26088'])));
+    expect(decodePlan(old, byCode, byId)!.choices).toEqual([{ id: 'Page26088', option: 0 }]);
+  });
+  it('lists the semesters between two dates', () =>
+    expect(semestersBetween('Spring 2027', 'Spring 2028')).toEqual(['Spring 2027', 'Fall 2027', 'Spring 2028']));
+  it('finds course codes in a pasted transcript', () =>
+    expect(findCodes('Fall 2025 ECON 103 Intro A-\ncics110 B+  E&C-ENG 361; MATH-131 FAKE 101', byCode)).toEqual(['ECON 103', 'CICS 110', 'E&C-ENG 361', 'MATH 131']));
 });

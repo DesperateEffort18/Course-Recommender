@@ -1,0 +1,1341 @@
+== Isenberg core | Shared | Page26700
+# Isenberg business core
+ECON 103, ECON 104, MATH 127, ACCOUNTG 221, ACCOUNTG 222, OIM 210, OIM 240, SCH-MGMT 200, SCH-MGMT 260
+FINANCE 301, MANAGMNT 301, MARKETNG 301, OIM 301, SCH-MGMT 310, MANAGMNT 494BI
+
+== Accounting | Major | Page25985
+use Isenberg core
+# Major courses
+ACCOUNTG 311, ACCOUNTG 321, ACCOUNTG 322, ACCOUNTG 371, ACCOUNTG 423, ACCOUNTG 441, ACCOUNTG 483
+# Accounting elective
+1 of "Accounting Electives"
+
+== Finance | Major | Page26137
+use Isenberg core
+# Major courses
+FINANCE 304, FINANCE 305
+3 any FINANCE 300+ : 9 credits within a finance concentration
+# Business and economics electives
+5 any ACCOUNTG/FINANCE/MANAGMNT/MARKETNG/OIM/SCH-MGMT 300+ : Five Isenberg courses at 300 or above (200+ economics courses also count)
+
+== Management | Major | Page26312
+use Isenberg core
+# Aspects of change
+one MANAGMNT 366 | MANAGMNT 462 : Social, political, and economic change
+one MANAGMNT 314 | MANAGMNT 330 : Understanding workplaces
+one MANAGMNT 331 | MANAGMNT 341 | MANAGMNT 343 | MANAGMNT 344 : Forming and transforming organizations
+one MANAGMNT 378 | MANAGMNT 379 | MANAGMNT 448 : Globalization
+3 any MANAGMNT 300+ : Three more courses on the aspects of change
+note The catalog says this curriculum is being updated in Fall 2026. Ask your advisor which version applies to you.
+
+== Marketing | Major | Page26319
+use Isenberg core
+# Major courses
+MARKETNG 412
+3 of "Any three of the following Managerial Marketing" : Managerial marketing electives
+2 any MARKETNG/MANAGMNT/OIM/FINANCE/SCH-MGMT 300+ : Six credits of Isenberg electives at 300 or above
+
+== Operations and Information Management | Major | Page26576
+? Supply Chain Management | Information Systems & Analytics
+use Isenberg core
+# Core
+OIM 350
+one OIM 310 | OIM 320 : Operations management core
+# Concentration @1
+3 of "Supply Chain Management Concentration Courses"
+# Concentration @2
+3 of "Information Systems Concentration Courses"
+# Upper-level electives
+3 any OIM/ACCOUNTG/FINANCE/MANAGMNT/MARKETNG/SCH-MGMT 300+ : Three upper-level Isenberg courses
+
+== Hospitality and Tourism Management | Major | Page26184
+# Math and statistics
+one MATH 121 | MATH 127 | MATH 128 : Math 121 or higher
+one OIM 240 | STATISTC 240 | STATISTC 111 | RES-ECON 212 : Statistics
+# HTM courses
+each "HTM Courses for All Emphasis Areas"
+# Outside courses
+each "Outside Courses"
+# Electives
+3 of "HTM/Business Electives" : HTM/business electives (9 credits)
+
+== Sport Management | Major | Page26500
+# Courses outside the department
+ACCOUNTG 221
+one ECON 103 | RES-ECON 102 : Introductory microeconomics
+ECON 104, OIM 210, FINANCE 301
+one MATH 121 | MATH 127 | MATH 131 : Math
+MANAGMNT 301, SCH-MGMT 260, MARKETNG 301, SCH-MGMT 310
+one RES-ECON 212 | STATISTC 240 : Statistics
+# Sport management courses
+one SPORTMGT 200 | SPORTMGT 202 : Sociology or history of sport
+SPORTMGT 210, SPORTMGT 321, SPORTMGT 335, SCH-MGMT 200, SPORTMGT 300, SPORTMGT 424, SPORTMGT 494PI
+# Electives (general track)
+3 any SPORTMGT 200+ : Three sport management electives
+
+== Computer Science | Major | Page26088
+? Bachelor of Science | Bachelor of Arts
+# Core computer science @1
+each "Required Computer Science Courses"
+COMPSCI 311
+# Upper-level electives @1
+3 any COMPSCI 400+ : Three COMPSCI electives at 400 or above
+4 any COMPSCI 300+ : Four more electives at 300 or above (one meets the Integrative Experience)
+# Mathematics @1
+MATH 131, MATH 132, MATH 235
+one MATH 233 | STATISTC 315 : Multivariate Calculus or Statistics I
+# Lab science @1
+2 of CHEM 111, CHEM 112, GEOLOGY 101, PHYSICS 151, PHYSICS 152, PHYSICS 181, PHYSICS 182 : Two majors-level lab sciences
+note 60 credits of science coursework. Most of it comes from the courses above; the college website has the full list.
+# Core computer science @2
+CICS 110, CICS 160, CICS 210, CICS 305
+3 of COMPSCI 220, COMPSCI 230, COMPSCI 240, COMPSCI 250 : Three core courses
+# Electives @2
+5 any COMPSCI 300+ : Five COMPSCI electives at 300 or above
+# Mathematics @2
+MATH 131, MATH 132
+one RES-ECON 212 | STATISTC 240 | STATISTC 501 | MATH 233 | MATH 235 : One more approved math course
+# Outside the major @2
+note Four courses in an outside concentration, approved before senior year. A second major or minor often fits here.
+note The college's foreign language requirement.
+
+== Informatics | Major | Page26640
+? Data Science | Health and Life Sciences
+# Core informatics
+INFO 101, INFO 150, CICS 110, CICS 160, CICS 210, INFO 203
+one STATISTC 240 | OIM 240 | PSYCH 240 | SOCIOL 212 | RES-ECON 212 : Introductory statistics
+INFO 248, COMPSCI 325, CICS 305
+# Data science concentration @1
+INFO 348, COMPSCI 345
+one STATISTC 501 | STATISTC 315 | STATISTC 516 | OIM 350 : Statistics or business analytics
+# Health and life sciences concentration @2
+INFO 324
+one BIOLOGY 379H | BIOLOGY 597G : Genomics and bioinformatics
+one PUBHLTH 490Z | PUBHLTH 460 | COMPSCI 328 : Health data
+one PHIL 160 | PHIL 164 | COMPSCI 508 | PUBHLTH 497 | HISTORY 264 : Ethics
+# Electives
+6 any INFO/CICS/COMPSCI 200+ : Six electives from the college's approved list
+note 60 credits of science coursework. The college website has the full list.
+
+== Mathematics | Major | Page26335
+? Applied Mathematics | Actuarial | Teaching | Mathematical Computing | Pure Mathematics
+# Core requirements
+MATH 131, MATH 132, MATH 233, MATH 235
+one MATH 300 | COMPSCI 250 : Introduction to abstract mathematics
+one CICS 110 | INFO 190S | COMPSCI 121 : Computer programming
+MATH 370
+# Applied mathematics @1
+one MATH 405 | MATH 421 | MATH 522 | MATH 523H | MATH 524 | MATH 532 | MATH 534 : Calculus
+MATH 331, MATH 545, MATH 551
+one MATH 456 | MATH 532 | MATH 534 | MATH 552 : Modeling and applied methods
+3 any MATH/STATISTC 400+ : Three open electives (STATISTC 315 also counts)
+# Actuarial @2
+one ECON 103 | RES-ECON 102 | ECON 104 : Economics (VEE)
+FINANCE 301, STATISTC 315, STATISTC 516, MATH 537, STATISTC 525
+one MATH 437 | MATH 536 : Actuarial mathematics
+3 any MATH/STATISTC 400+ : Three courses from the department list
+# Teaching @3
+one MATH 411 | MATH 490A : Abstract algebra
+one MATH 331 | MATH 456 : Mathematical modeling
+MATH 455, MATH 461
+one STATISTC 315 | STATISTC 501 | STATISTC 515 | STATISTC 516 : Probability and statistics
+MATH 471, MATH 475
+# Mathematical computing @4
+CICS 160
+one CICS 210 | COMPSCI 187 : Data structures
+MATH 411, STATISTC 315, MATH 551, COMPSCI 311
+one COMPSCI 501 | COMPSCI 575 | MATH 513 : Theory
+2 any MATH/STATISTC 400+ : Two more courses from the department list
+# Pure mathematics @5
+MATH 411, MATH 421, MATH 523H
+one MATH 331 | MATH 456 | MATH 532 | MATH 534 | MATH 551 | MATH 552 | STATISTC 516 : Applied mathematics
+4 any MATH 400+ : Upper-level electives (choose MATH 455 for the Integrative Experience)
+
+== Statistics and Data Science | Major | *Statistics and Data Science
+# Lower division
+MATH 131, MATH 132, MATH 233, MATH 235, STATISTC 310
+one CICS 110 | INFO 190S | COMPSCI 121 : Computer programming
+MATH 370
+# Upper division
+STATISTC 315, STATISTC 525, STATISTC 535
+one STATISTC 516 | STATISTC 490S : Probability and statistics II
+4 any STATISTC/MATH/COMPSCI 400+ : Four electives, at least two in statistics
+
+== Economics | Major | Page26097
+# Introductory courses
+one ECON 103 | RES-ECON 102 : Introductory microeconomics
+ECON 104
+one MATH 127 | MATH 131 : Calculus
+1 of "One of the following courses in Statistics" : Statistics
+# Core theory
+ECON 201
+one ECON 203 | RES-ECON 202 : Intermediate microeconomics
+ECON 204
+# Writing and electives
+ECON 365
+1 of "Integrative Experience (IE)" : Integrative Experience
+4 any ECON 300+ : Upper-level economics electives
+
+== Managerial Economics | Major | Page26460
+# Fundamentals
+one MATH 127 | MATH 131 : Calculus
+RES-ECON 112, RES-ECON 303
+one RES-ECON 102 | ECON 103 : Introductory microeconomics
+one RES-ECON 202 | ECON 203 : Intermediate microeconomics
+ECON 104
+one RES-ECON 212 | STATISTC 240 : Statistics
+RES-ECON 213, RES-ECON 313
+one RES-ECON 106 | RES-ECON 107 | RES-ECON 262 | RES-ECON 263 : Breadth
+RES-ECON 394LI
+# Managerial courses and electives
+note Six required managerial courses. The department's academic requirements page lists them.
+4 any RES-ECON 300+ : Four upper-level electives chosen with an advisor
+
+== Environmental and Natural Resource Economics | Major | Page26467
+# Fundamentals
+one MATH 127 | MATH 131 : Calculus
+RES-ECON 112, RES-ECON 303
+one RES-ECON 102 | ECON 103 : Introductory microeconomics
+one RES-ECON 202 | ECON 203 : Intermediate microeconomics
+ECON 104
+one RES-ECON 212 | STATISTC 240 : Statistics
+RES-ECON 213, RES-ECON 313
+one RES-ECON 106 | RES-ECON 107 : Breadth
+RES-ECON 394LI
+# Environmental courses and electives
+one ENVIRSCI 213 | NRC 309 | RES-ECON 360 | RES-ECON 363 | POLISCI 383 : Public policy
+note The other required environmental courses are on the department's academic requirements page.
+5 any RES-ECON 300+ : Five upper-level electives chosen with an advisor
+
+== Psychology | Major | Page26446
+? Entered Fall 2025 or later | Entered before Fall 2025 | Neuroscience track
+# Introductory and methods @1
+PSYCH 100, PSYCH 103, PSYCH 240, PSYCH 241
+# Core courses @1
+4 of PSYCH 315, PSYCH 330, PSYCH 350, PSYCH 360, PSYCH 380 : Four of the five core courses
+# Writing, electives, Integrative Experience @1
+PSYCH 337
+2 any PSYCH 200+ : Two psychology electives
+PSYCH 391, PSYCH 494PI
+# Introductory and methods @2
+PSYCH 100, PSYCH 240, PSYCH 241
+# Core courses @2
+one PSYCH 314 | PSYCH 315 | PSYCH 320 : Core A
+PSYCH 330
+2 of PSYCH 350, PSYCH 360, PSYCH 380 : Core C
+# Advanced courses @2
+PSYCH 337
+1 of PSYCH 391, PSYCH 430, PSYCH 480, PSYCH 491 : Laboratory, seminar, or small course
+2 any PSYCH 200+ : Two psychology electives
+PSYCH 494PI
+# Psychology @3
+PSYCH 100, PSYCH 240, PSYCH 241, PSYCH 330, PSYCH 337, PSYCH 494PI, PSYCH 391
+2 of PSYCH 320, PSYCH 315, PSYCH 335 : Two of three
+one PSYCH 350 | PSYCH 360 | PSYCH 380 : Development, social, or psychopathology
+1 any PSYCH 300+ : Advanced neuroscience-related elective
+note A neuroscience laboratory experience, met in one of several ways.
+# Natural science and mathematics @3
+one CICS 110 | MATH 127 | MATH 131 : Programming or calculus (calculus needs two semesters)
+BIOLOGY 151, BIOLOGY 152, BIOLOGY 153
+1 any BIOLOGY 300+ : Advanced biology elective
+one CHEM 111 | CHEM 121 : General chemistry I
+one CHEM 112 | CHEM 122 : General chemistry II
+one CHEM 261 | CHEM 263 : Organic chemistry I
+one CHEM 262 | CHEM 264 : Organic chemistry II
+one PHYSICS 131 | PHYSICS 151 : Physics I
+one PHYSICS 132 | PHYSICS 152 : Physics II
+one BIOCHEM 320 | BIOCHEM 423 | BIOLOGY 285 | BIOLOGY 559 | BIOCHEM 285 : Biochemistry or cell biology
+
+== Neuroscience | Major | *Neuroscience
+# Science core
+BIOLOGY 151, BIOLOGY 152, BIOLOGY 153
+one BIOLOGY 285 | BIOCHEM 285 | ANIMLSCI 285 : Cellular and molecular biology
+one CHEM 111 | CHEM 121 : General chemistry I
+one CHEM 112 | CHEM 122 : General chemistry II
+CHEM 261, CHEM 262, CHEM 269
+one PHYSICS 131 | PHYSICS 151 : Physics I
+one PHYSICS 132 | PHYSICS 152 : Physics II
+# Computational courses
+one PSYCH 240 | STATISTC 240 : Statistics
+2 of MATH 127, MATH 131, MATH 128, MATH 132, CICS 110, PSYCH 340 : Two more computational courses
+# Neuroscience core
+one PSYCH 330 | BIOLOGY 372 : Introduction to neuroscience
+PSYCH 414, BIOLOGY 572, PSYCH 337, PSYCH 494NI
+one PSYCH 430 | PSYCH 411 | BIOLOGY 388 : Neuroscience laboratory
+3 of PSYCH 241, PSYCH 310, PSYCH 316, PSYCH 317, PSYCH 318, PSYCH 319, PSYCH 335, PSYCH 391, PSYCH 433, PSYCH 587, PSYCH 535, BIOLOGY 550, BIOLOGY 552, PSYCH 579 : Neuroscience electives
+
+== Biology | Major | Page26040
+# Math and physical sciences
+PHYSICS 131, PHYSICS 132
+CHEM 111, CHEM 112
+CHEM 261, CHEM 262, CHEM 269
+1 of STATISTC 240, RES-ECON 212, ANTHRO 281 : Math or statistics, group A
+1 of MATH 127, MATH 128, STATISTC 501, COMPSCI 119, CICS 110 : Math, statistics, or computing, group B
+# Biology core
+BIOLOGY 151, BIOLOGY 152, BIOLOGY 153, BIOLOGY 312
+# Upper-level biology
+5 any BIOLOGY 315+ : At least 13 credits numbered 315 or above
+3 any BIOLOGY 200+ : More biology courses to reach 25 credits
+1 of "Integrative Experience for Biology majors" : Integrative Experience
+
+== Biochemistry and Molecular Biology | Major | Page26031
+# Foundations
+BIOLOGY 151, BIOLOGY 152, BIOLOGY 153
+one CHEM 111 | CHEM 121H : General chemistry I
+one CHEM 112 | CHEM 122H : General chemistry II
+one MATH 127 | MATH 131 : Calculus I
+MATH 132
+# Core courses
+BIOCHEM 285, CHEM 261, CHEM 262, CHEM 269
+one PHYSICS 131 | PHYSICS 151 : Physics I
+one PHYSICS 132 | PHYSICS 152 : Physics II
+one STATISTC 240 | MATH 233 : Statistics or multivariate calculus
+# Upper-level courses
+BIOCHEM 311, BIOCHEM 376, BIOCHEM 394RI, BIOCHEM 423, BIOCHEM 424, BIOCHEM 426, BIOCHEM 430H, BIOCHEM 471
+3 any BIOCHEM/BIOLOGY/CHEM/MICROBIO 400+ : Advanced electives (8 credits)
+
+== Chemistry | Major | Page26058
+? Bachelor of Science | Bachelor of Arts
+# Chemistry
+one CHEM 121H | CHEM 111 | CHEM 123JH : General chemistry I
+one CHEM 122H | CHEM 112 | CHEM 123LS : General chemistry II
+CHEM 265, CHEM 267, CHEM 291A, CHEM 266, CHEM 268, CHEM 315, CHEM 341, CHEM 330, CHEM 342
+# Math and science @1
+MATH 131, MATH 132, MATH 233, PHYSICS 151, PHYSICS 152, BIOLOGY 151
+# Advanced chemistry @1
+CHEM 475, CHEM 477, CHEM 476, CHEM 388
+4 any CHEM 400+ : 12 credits of upper-level chemistry (Group A and Group B)
+# Math and science @2
+one MATH 127 | MATH 131 : Calculus I
+one MATH 128 | MATH 132 : Calculus II
+one PHYSICS 131 | PHYSICS 151 : Physics I
+one PHYSICS 132 | PHYSICS 152 : Physics II
+BIOLOGY 151
+# Advanced chemistry @2
+one CHEM 471 | CHEM 475 : Physical chemistry
+3 any CHEM 400+ : Nine credits of electives (Group A and Group B)
+
+== Physics | Major | Page26421
+? Physics track (BS) | Interdisciplinary track (BS) | Interdisciplinary track (BA)
+# Core courses
+each "Core Courses (required for all tracks)"
+# Physics track @1
+PHYSICS 275, PHYSICS 421, PHYSICS 422, PHYSICS 423, PHYSICS 424
+1 any PHYSICS 500+ : A 500-level physics course or lab
+# Interdisciplinary track @2
+2 of PHYSICS 421, PHYSICS 422, PHYSICS 423, PHYSICS 424 : Two upper-level courses
+1 any PHYSICS 500+ : A 500-level physics course or lab
+note At least 15 credits in a related scientific or technical field, approved by your physics mentor.
+# Interdisciplinary track @3
+one PHYSICS 421 | PHYSICS 422 | PHYSICS 423 | PHYSICS 424 | PHYSICS 531 | PHYSICS 551 | PHYSICS 553 : One upper-level course
+note At least 15 credits outside the department, approved by your physics mentor.
+
+== Astronomy | Major | Page26017
+? Astrophysics track (BS) | Space Sciences track (BS) | Bachelor of Arts
+# Astronomy
+ASTRON 228, ASTRON 301
+one ASTRON 339 | PHYSICS 440 : Integrative Experience
+# Math and physics
+MATH 131, MATH 132, MATH 233, PHYSICS 181, PHYSICS 182, PHYSICS 272, PHYSICS 273, PHYSICS 276, PHYSICS 277, PHYSICS 281
+# Mathematical methods @1,2
+PHYSICS 271
+# Astrophysics track @1
+ASTRON 335, ASTRON 452
+1 any ASTRON 300+ : One more astronomy course
+PHYSICS 275, PHYSICS 421, PHYSICS 422, PHYSICS 423, PHYSICS 424
+# Space sciences track @2
+one ASTRON 335 | ASTRON 452 : Astrophysics II or III
+3 any ASTRON 200+ : Three more astronomy courses, one at 300 or above
+1 any PHYSICS 400+ : One more physics course
+note Three courses in a related field, agreed with your advisor.
+# Bachelor of Arts @3
+one ASTRON 335 | ASTRON 452 : Astrophysics II or III
+3 any ASTRON 200+ : Three more astronomy courses, one at 300 or above
+
+== Microbiology | Major | Page26349
+# Microbiology
+MICROBIO 311, MICROBIO 312, MICROBIO 320, MICROBIO 330, MICROBIO 360, MICROBIO 480, MICROBIO 494
+2 any MICROBIO 300+ : Two approved laboratory electives
+2 any MICROBIO 300+ : Electives to reach 35 credits
+# Courses in other departments
+one BIOCHEM 320 | BIOCHEM 423 : Biochemistry
+one MATH 127 | MATH 131 : Calculus
+one MATH 128 | MATH 132 | STATISTC 240 | ANTHRO 281 | PSYCH 240 | PUBHLTH 223 | RES-ECON 212 : Calculus II or statistics
+one CHEM 111 | CHEM 121 : General chemistry I
+one CHEM 112 | CHEM 122 : General chemistry II
+BIOLOGY 151, BIOLOGY 152, BIOLOGY 153
+one PHYSICS 131 | PHYSICS 151 : Physics I
+one PHYSICS 132 | PHYSICS 152 : Physics II
+CHEM 261, CHEM 262, CHEM 269
+
+== Science (General) | Major | Page26473
+# Foundation
+BIOLOGY 151, BIOLOGY 152, BIOLOGY 153
+one CHEM 111 | CHEM 121 : General chemistry I
+one CHEM 112 | CHEM 122 : General chemistry II
+one ASTRON 101 | ASTRON 223 | GEO-SCI 101 | GEO-SCI 103 : Earth or planetary science
+one MATH 127 | MATH 131 | COMPSCI 121 : Math or computing, first course
+one MATH 128 | MATH 132 | COMPSCI 187 : Math or computing, second course
+one PHYSICS 131 | PHYSICS 151 | PHYSICS 181 : Physics I
+one PHYSICS 132 | PHYSICS 152 | PHYSICS 182 : Physics II
+# Concentration
+note At least 18 credits numbered 200 or above in one College of Natural Sciences program, with nine credits at 300 or above.
+note 60 science and mathematics credits in total.
+
+== Geology | Major | Page26155
+? Geology subplan (BS) | Earth Science subplan (BS) | Bachelor of Arts
+# Geology core @1
+2 of GEOLOGY 101, GEOLOGY 103, GEOLOGY 105, GEOGRAPH 110 : Two introductory courses
+GEOLOGY 231, GEOLOGY 285, GEOLOGY 311, GEOLOGY 351, GEOLOGY 394LI
+one GEOGRAPH 354 | GEOLOGY 431 : Climate dynamics or structural geology
+# Geology core @2
+2 of GEOLOGY 101, GEOLOGY 103, GEOLOGY 105 : Introductory courses
+GEOLOGY 285, GEOLOGY 311, GEOLOGY 321, GEOLOGY 351, GEOLOGY 394LI
+# Supporting sciences @1,2
+CHEM 111, CHEM 112
+one MATH 127 | MATH 131 : Calculus I
+one MATH 128 | MATH 132 : Calculus II
+one PHYSICS 131 | PHYSICS 151 : Physics I
+one PHYSICS 132 | PHYSICS 152 : Physics II
+# More sciences @2
+ASTRON 100
+one BIOLOGY 110 | BIOLOGY 151 : Biology
+# Geology core @3
+one GEOLOGY 101 | GEOLOGY 103 | GEOLOGY 105 : Introductory course
+GEOLOGY 231, GEOLOGY 351, GEOLOGY 394LI
+note 15 credits of supporting science courses in the College of Natural Sciences, chosen with an advisor.
+# Junior Year Writing
+one GEOLOGY 307 | NATSCI 387 : Junior Year Writing
+# Electives @1
+5 any GEOLOGY/GEO-SCI/GEOGRAPH 300+ : 16 credits of electives
+# Electives @2
+3 any GEOLOGY/GEO-SCI/GEOGRAPH 300+ : Nine credits of electives
+# Electives @3
+6 any GEOLOGY/GEO-SCI/GEOGRAPH 300+ : 18 credits of electives
+
+== Geography | Major | Page26162
+? Human Geography (BA) | Environmental Geography and Sustainability (BA) | Climate Change and Society (BA) | Globalization and International Studies (BA) | Urban Geography (BA) | GIS and Technology (BA) | Physical Geography (BS)
+# Geography core
+one GEOGRAPH 110 | GEOGRAPH 100 : Physical geography
+one GEOGRAPH 102 | GEOGRAPH 150 : Human geography
+GEOGRAPH 314, GEOGRAPH 340, GEOGRAPH 486
+one GEOGRAPH 352 | GEOGRAPH 426 | GEOGRAPH 593G : Mapping, remote sensing, or GIS
+# Concentration electives @1
+7 any GEOGRAPH 200+ : 21 credits of geography at 200 or above
+# Concentration @2
+GEOGRAPH 497S
+3 of "Environmental Geography and Sustainability Elective Courses" : Concentration electives
+3 any GEOGRAPH 200+ : Nine more credits
+# Concentration @3
+GEOGRAPH 354, GEOGRAPH 497C
+2 of "Climate and Society Elective Courses" : Climate and society electives
+3 any GEOGRAPH 200+ : Nine more credits
+# Concentration @4
+GEOGRAPH 220
+2 of "Globalization Elective Courses" : Globalization electives
+2 of "World Regional Elective Courses" : World regional electives
+2 any GEOGRAPH 200+ : More geography credits
+# Concentration @5
+GEOGRAPH 370, GEOGRAPH 372
+2 of "Urban Geography Elective Courses" : Urban electives
+3 any GEOGRAPH 200+ : Nine more credits
+# Concentration @6
+GEOGRAPH 352, GEOGRAPH 426
+one GEOGRAPH 468 | GEOGRAPH 593G : Introduction to GIS
+2 any GEOGRAPH 400+ : Two GIS electives
+3 any GEOGRAPH 200+ : Nine more credits
+# Physical geography @7
+3 of GEOGRAPH 354, GEOGRAPH 560, GEOGRAPH 591C, GEO-SCI 595D : Advanced physical geography
+4 any GEOGRAPH 200+ : 12 credits of upper-division electives
+GEOLOGY 101
+note Two semesters each of calculus, college physics, and college chemistry, plus an introductory programming course.
+
+== Earth Systems | Major | Page26169
+# Core courses
+GEOGRAPH 102, GEOLOGY 231, GEOLOGY 351, GEOLOGY 394LI, GEOGRAPH 354
+one GEOGRAPH 110 | GEOLOGY 101 | GEOLOGY 103 | GEOLOGY 105 : Introductory course
+one GEOGRAPH 356 | GEOGRAPH 420 | GEO-SCI 552 | GEO-SCI 558 : Climate
+one GEOLOGY 319 | GEOLOGY 415 | GEO-SCI 519 : Geochemistry
+one GEOGRAPH 426 | GEOGRAPH 468 | GEOGRAPH 585 | GEO-SCI 587 : Methods
+# Supporting sciences
+CHEM 111, CHEM 112
+one MATH 127 | MATH 131 : Calculus I
+one MATH 128 | MATH 132 : Calculus II
+one PHYSICS 131 | PHYSICS 151 : Physics I
+one PHYSICS 132 | PHYSICS 152 : Physics II
+NATSCI 387
+2 of ENVIRSCI 101, STOCKSCH 108, BIOLOGY 108, BIOLOGY 110, BIOLOGY 151 : Life and environmental science
+# Electives
+4 any GEOLOGY/GEO-SCI/GEOGRAPH 300+ : 12 credits of electives
+
+== Environmental Science | Major | Page26569
+# What the catalog lists
+note One year of general biology, one year of calculus, one year of general chemistry, and one semester each of organic chemistry, physics, and statistics.
+note First-year fall and spring seminars, and a second-year career planning seminar.
+note Core courses in environmental policy, ecosystems, environmental quality, and environmental economics, plus Junior Year Writing and the Integrative Experience.
+4 any ENVIRSCI 300+ : Upper-level courses in your focus area
+
+== Natural Resources Conservation | Major | Page26391
+? Environmental Conservation | Fisheries Ecology and Conservation | Forest Ecology and Conservation | Urban Forestry and Arboriculture | Water Resources | Wildlife Ecology and Conservation
+# Basic science and math
+BIOLOGY 151, BIOLOGY 152
+one ENVIRSCI 214 | NRC 252 | BIOLOGY 287 | NRC 270 | NRC 547 : Ecology elective
+CHEM 111
+one PHYSICS 100 | PHYSICS 118 | CHEM 112 | ASTRON 100 | ASTRON 101 | ASTRON 105 : Physical science
+MATH 104
+one NRC 240 | RES-ECON 212 | STATISTC 111 | STATISTC 240 | STATISTC 501 : Statistics
+one RES-ECON 102 | ECON 103 : Economics
+1 of "One earth science course from among" : Earth science
+one NRC 492A | COMM 118 | COMM 121 | COMM 122 | COMM 125 | COMM 140 | COMM 250 | COMM 297 : Communication
+# NRC courses
+one NRC 100 | NRC 185 | ENVIRSCI 101 : Environment and society
+2 of NRC 225, NRC 260, NRC 261 : Conservation courses (see the page for how many your concentration needs)
+NRC 309, NATSCI 387, NRC 585
+one BCT 150 | NRC 290C | NRC 297R | GEOGRAPH 370 | SUSTCOMM 125 | SUSTCOMM 574 : Built environment
+one NRC 394EI | NRC 382 | NRC 490S | NRC 494EI | ENVIRSCI 445 : Integrative Experience
+# Concentration @1
+one ANTHRO 208 | GEOGRAPH 102 | ANTHRO 102 | ANTHRO 104 | RES-ECON 121 : Society
+1 any POLISCI 100+ : Political science elective
+NRC 391A
+1 of "One course from among the following" : Identification
+# Concentration @2
+within "Fisheries Ecology and Conservation"
+one NRC 360 | BIOLOGY 280 : Evolution
+NRC 211, NRC 214, NRC 570, NRC 571
+one NRC 580 | NRC 560 : Genetics or aquatic ecology
+1 of "One quantitative course" : Quantitative course
+# Concentration @3
+within "Forest Ecology and Conservation"
+one MATH 121 | MATH 127 : Math
+NRC 211, NRC 212, NRC 370, NRC 526, NRC 534, NRC 540, STOCKSCH 105, RES-ECON 263, NRC 572
+one NRC 541 | NRC 564 : Land management
+# Concentration @4
+one LANDCONT 105 | LANDCONT 112 | NRC 333 : Design
+NRC 102, NRC 191A, NRC 210, NRC 232, NRC 305, NRC 310, STOCKSCH 105
+one STOCKSCH 109 | STOCKSCH 572 : Insects
+one STOCKSCH 111 | STOCKSCH 505 : Plant pathology
+STOCKSCH 230
+one REGIONPL 580 | BCT 150 | NRC 541 | STOCKSCH 555 : Management
+# Concentration @5
+GEO-SCI 131, GEO-SCI 285, NRC 214, NRC 576, NRC 578, NRC 581
+one NRC 211 | NRC 212 : Identification
+one EDUC 555 | NRC 534 | STATISTC 501 | MATH 127 : Quantitative course
+one ENVIRSCI 315 | GEO-SCI 587 | GEO-SCI 594V | NRC 560 | STOCKSCH 375 : Water elective
+# Concentration @6
+NRC 211, NRC 214
+one NRC 360 | BIOLOGY 280 : Evolution
+NRC 564, NRC 565
+one BIOLOGY 544 | BIOLOGY 548 : Ornithology or mammalogy
+one NRC 580 | NRC 567 | NRC 566 : Wildlife elective
+one EDUC 555 | NRC 534 | STATISTC 501 | MATH 127 : Quantitative course
+
+== Building and Construction Technology | Major | Page26384
+? Sustainable Construction Management | Sustainable Building Science and Technology
+# Foundations
+BCT 192A, BCT 150
+one ECON 103 | RES-ECON 102 : Microeconomics
+ECON 104, MATH 127, PHYSICS 131
+one CHEM 111 | CHEM 103 | GEOGRAPH 110 | GEOLOGY 101 | ASTRON 100 | ASTRON 101 : One more physical science
+one INFO 101 | COMPSCI 119 : Computing
+# Foundations @1
+LEGAL 250
+# Core
+BCT 204, BCT 211, BCT 220
+one ACCOUNTG 221 | MARKETNG 301 : Accounting or marketing
+one BCT 311 | BCT 521 : Environmental systems
+BCT 313, BCT 314, BCT 320, BCT 330, NATSCI 387, BCT 501
+# Core @1
+BCT 353, BCT 550
+# Electives @1
+2 any BCT 300+ : Two BCT electives
+note Six credits of related professional electives at 300 or above.
+BCT 494CI, BCT 494BI
+# Electives @2
+BCT 492C
+3 any BCT 300+ : BCT technology electives (9 credits)
+2 any BCT 300+ : BCT management electives (6 credits)
+note Six credits of related professional electives at 300 or above.
+BCT 494CI
+one BCT 494BI | BCT 540 : Capstone
+
+== Architecture | Major | *Architecture
+? Architecture Studies | Design Studies
+# Core for every student
+MATH 104, MATH 127, PHYSICS 131, ARCH 110, ARCH 131, ARCH 160, ARCH 300, ARCH 301, ARCH 540, ARCH 541
+one ART-HIST 115 | ART-HIST 100 | ART-HIST 110 : Art history survey
+ART-HIST 118, ARCH 370
+# Architecture studies @1
+ARCH 400, ARCH 401
+one ARCH 403 | ARCH 404 : Design V or VI
+ART-HIST 343, BCT 211
+one ARCH 550 | ARCH 520 : Technology
+note Directed electives, at least 12 credits.
+# Design studies @2
+ARCH 400
+one ARCH 401 | ARCH 403 : Design IV or V
+2 of BCT 211, ARCH 550 : Building technology
+ART-HIST 343
+note Directed electives, at least 9 credits.
+
+== Landscape Architecture | Major | Page26225
+# Design studios
+each "Design Studio Sequence"
+# Natural and cultural factors
+SUSTCOMM 335, SUSTCOMM 574, LANDARCH 547
+# History
+each "History Sequence"
+# Skills
+LANDARCH 191A, LANDARCH 294A, LANDARCH 298C, LANDARCH 313, LANDARCH 494A, LANDARCH 592, SUSTCOMM 314
+
+== Sustainable Community Development | Major | Page26218
+# Core classes
+SUSTCOMM 110, SUSTCOMM 140, SUSTCOMM 232, SUSTCOMM 314, SUSTCOMM 394RI
+one SUSTCOMM 543 | SUSTCOMM 544 : Landscape architecture history
+SUSTCOMM 574, LANDARCH 547
+# Concentration
+4 any SUSTCOMM/LANDARCH/REGIONPL 300+ : Four courses in your concentration
+note Two concentration courses from other departments.
+
+== Civil Engineering | Major | Page26065
+use CEE first two years
+# Junior and senior requirements
+CE-ENGIN 310, CE-ENGIN 320, CE-ENGIN 331, CE-ENGIN 357, CE-ENGIN 370, CE-ENGIN 433, ENGIN 351, CE-ENGIN 488
+9 any CE-ENGIN 400+ : Nine senior electives, covering geotechnical, environmental, and transportation
+
+== CEE first two years | Shared | Page26065
+# First and second year
+ENGIN 111, CE-ENGIN 121
+one CHEM 111 | CHEM 121 : General chemistry I
+one CHEM 112 | CHEM 122 : General chemistry II
+MATH 131, MATH 132, ENGLWRIT 112, PHYSICS 151, CE-ENGIN 240, CE-ENGIN 241, CE-ENGIN 241A, CE-ENGIN 244, CE-ENGIN 250, CE-ENGIN 260, CE-ENGIN 270
+one ECON 103 | ECON 104 : Economics
+PHYSICS 152, MATH 233, MATH 331
+
+== Environmental Engineering | Major | Page26065
+use CEE first two years
+# Junior and senior requirements
+BIOLOGY 110, GEOGRAPH 110, CE-ENGIN 357, CE-ENGIN 370, CE-ENGIN 320, ENGIN 351, CE-ENGIN 380
+one CE-ENGIN 462 | CE-ENGIN 562 : Water resources
+CE-ENGIN 471
+one CE-ENGIN 476 | CE-ENGIN 575 | CE-ENGIN 579 : Waste management or air quality
+CE-ENGIN 487, CE-ENGIN 488
+4 any CE-ENGIN 400+ : Four environmental engineering electives
+
+== ECE first two years | Shared | Page26119
+# First and second year
+1 any ENGIN 100-199 : Introduction to Engineering
+ENGLWRIT 112, MATH 131, PHYSICS 151, E&C-ENG 122, E&C-ENG 124, MATH 132, PHYSICS 152
+E&C-ENG 201, E&C-ENG 202, E&C-ENG 210, E&C-ENG 213, E&C-ENG 214, E&C-ENG 231
+
+== Electrical Engineering | Major | Page26119
+use ECE first two years
+# Second year
+MATH 233, E&C-ENG 244
+# Third and fourth year
+E&C-ENG 303, E&C-ENG 310, E&C-ENG 315, E&C-ENG 333, E&C-ENG 344, E&C-ENG 304, ENGIN 351, E&C-ENG 415, E&C-ENG 416
+6 any E&C-ENG 300+ : Six EE electives
+1 any BIOLOGY 100-199 : Biological sciences elective
+
+== Computer Engineering | Major | Page26119
+use ECE first two years
+# Second year
+E&C-ENG 241, COMPSCI 250
+# Third and fourth year
+E&C-ENG 303, E&C-ENG 322, E&C-ENG 331, E&C-ENG 371, E&C-ENG 304, ENGIN 351, E&C-ENG 415, E&C-ENG 416
+7 any E&C-ENG 300+ : Seven CompE electives
+1 any BIOLOGY 100-199 : Life sciences elective
+
+== MIE core | Shared | Page26343
+# Shared engineering core
+M&I-ENG 124, M&I-ENG 201, M&I-ENG 210, M&I-ENG 211, M&I-ENG 273, M&I-ENG 375, E&C-ENG 361, ENGIN 113, ENGIN 351
+MATH 131, MATH 132, MATH 233, MATH 331, PHYSICS 151, PHYSICS 152
+one CHEM 111 | CHEM 121H : General chemistry
+
+== Mechanical Engineering | Major | Page26343
+use MIE core
+# Mechanical engineering
+each "Mechanical Engineering Majors"
+
+== Industrial Engineering | Major | Page26343
+use MIE core
+# Industrial engineering
+M&I-ENG 123, M&I-ENG 272, M&I-ENG 360, M&I-ENG 373, M&I-ENG 379, M&I-ENG 380, M&I-ENG 395C, M&I-ENG 422, M&I-ENG 477, M&I-ENG 478, M&I-ENG 492
+one ECON 103 | ECON 104 : Economics
+MATH 235
+4 any M&I-ENG 300+ : Three IE technical electives and one IE elective
+
+== Chemical Engineering | Major | Page26049
+# First year
+ENGLWRIT 112, MATH 131, CHEM 111, MATH 132, CHEM 112, PHYSICS 151, CHEM-ENG 120
+one ENGIN 110 | ENGIN 100 | ENGIN 111 | ENGIN 112 | ENGIN 113 | ENGIN 114 : Introduction to engineering
+# Second year
+CHEM-ENG 226, PHYSICS 152, CHEM 261
+one CHEM-ENG 220 | BIOLOGY 151 : Biological systems
+MATH 233, CHEM-ENG 325, CHEM 262, CHEM 269, MATH 331, CHEM-ENG 231
+# Third year
+CHEM-ENG 330, CHEM-ENG 320, ENGIN 351, CHEM-ENG 333, CHEM-ENG 338
+one CHEM-ENG 475 | CHEM 475 : Physical chemistry
+1 any CHEM 300+ : Advanced chemistry elective
+# Fourth year
+CHEM-ENG 401, CHEM-ENG 444, CHEM-ENG 446, CHEM-ENG 402, CHEM-ENG 447
+note Four technical electives from the department's approved list, which the guide doesn't print.
+
+== Biomedical Engineering | Major | Page26633
+# First year
+one ENGIN 114 | ENGIN 100 | ENGIN 110 | ENGIN 111 | ENGIN 112 | ENGIN 113 : Introduction to engineering
+ENGLWRIT 112, CHEM 111, CHEM 112, MATH 131, MATH 132, PHYSICS 151
+one COMPSCI 119 | E&C-ENG 122 | CICS 110 : Programming
+# Biomedical engineering
+each "Biomedical Engineering Foundation & Core Courses"
+# Other required courses
+PHYSICS 152, E&C-ENG 361, MATH 233, MATH 331, M&I-ENG 201, KIN 270, ENGIN 351, STATISTC 315
+5 any BMED-ENG 400+ : Five technical electives
+
+== Nursing | Major | Page26398
+? Entered Fall 2026 or later | Class of 2027 or 2028
+# Plan of study @1
+each "Freshmen beginning Fall 2026" until "END"
+# Plan of study @2
+each "graduating classes of May 2027" until "Freshmen beginning Fall 2026"
+2 any NURSING 200+ : Two nursing electives
+
+== Kinesiology | Major | Page26208
+# School and preparatory courses
+SPHHS 150, CHEM 111, KIN 100, KIN 110, MATH 127, MATH 128, PHYSICS 131
+# Kinesiology core
+KIN 236, KIN 247, KIN 270, KIN 272, KIN 355, KIN 394AI, KIN 430, KIN 440, KIN 460, KIN 470
+one EDUC 240 | PSYCH 240 | PUBHLTH 223 | RES-ECON 212 | STATISTC 240 : Statistics
+# Electives
+2 of "Students must select 6 credits" : Kinesiology electives (6 credits)
+
+== Nutrition | Major | Page26406
+? Dietetics | Nutrition and Health Sciences (pre-health) | Nutrition and Society
+# Science and social science core
+CHEM 111
+one CHEM 261 | CHEM 250 : Organic chemistry
+BIOCHEM 320, BIOLOGY 151, MICROBIO 310, KIN 272, PSYCH 100, STATISTC 111, SPHHS 150
+# Science core @1,2
+CHEM 112
+# Science core @2,3
+KIN 270
+# Nutrition core
+each "Core Required Nutrition Courses"
+# Dietetics @1
+NUTRITN 430, NUTRITN 480, NUTRITN 572, NUTRITN 580, NUTRITN 589, NUTRITN 585, MANAGMNT 301
+one MANAGMNT 314 | HT-MGT 260 : Human resources
+HT-MGT 250
+# Pre-health @2
+CHEM 262, CHEM 296, BIOCHEM 321, NUTRITN 430
+# Nutrition and society @3
+NUTRITN 572
+2 any NUTRITN/PUBHLTH 300+ : Two electives based on career goals
+
+== Public Health Sciences | Major | Page26453
+# Math and natural sciences
+one STATISTC 111 | STATISTC 240 | MATH 121 | PSYCH 240 | RES-ECON 212 : Math or statistics
+2 of "At least three Natural Sciences courses" : Natural sciences, category 1
+1 of "Category 2" : Natural sciences, category 2
+# Social sciences
+1 of "At least three Social Sciences courses" : Social sciences, category 3
+2 of "Category 4" : Social sciences, category 4
+# Public health core
+each "The following courses are required"
+3 any PUBHLTH 300-599 : Nine more credits in public health
+note Public Health Focus Area: 12 credits at 300 or above, approved by your advisor.
+
+== Speech, Language, and Hearing Sciences | Major | Page26080
+# Departmental requirements
+each "Departmental Requirements"
+1 of SLHS 398, SLHS 418, SLHS 420, SLHS 530, SLHS 580 : One elective numbered 398 or above
+# Other departments
+SPHHS 150, PHYSICS 114
+one HUMANDEV 270 | PSYCH 350 : Development
+note A statistics course. Your advisor can confirm which ones count.
+
+== Communication | Major | Page26589
+# Writing and introductory courses
+COMM 375
+3 of COMM 118, COMM 121, COMM 122, COMM 125, COMM 140 : Three introductory courses
+# Communication electives
+2 any COMM 400+ : 6 credits at 400 or above
+2 any COMM 300+ : 6 credits at 300 or above
+4 any COMM 200+ : 12 credits at 200 or above
+note 45 communication credits in total. The page has the full breakdown.
+
+== Journalism | Major | Page26581
+? Journalism | Public Relations | Sports Journalism
+# Core @1
+JOURNAL 201, JOURNAL 300, JOURNAL 460
+1 of "One advanced writing/reporting course" : Advanced writing or reporting
+2 of "Two multimedia/visual courses" : Multimedia and visual
+1 of "One concepts and critical thinking course" : Concepts and critical thinking
+2 any JOURNAL 300+ : Two journalism electives
+# Core @2
+JOURNAL 235, JOURNAL 300, JOURNAL 336, JOURNAL 352, JOURNAL 361, JOURNAL 398, JOURNAL 432, JOURNAL 452
+2 of JOURNAL 301, JOURNAL 333, JOURNAL 334, JOURNAL 339, JOURNAL 340, JOURNAL 343, JOURNAL 391PR, JOURNAL 435 : Multimedia and visual
+# Core @3
+JOURNAL 201, JOURNAL 300, JOURNAL 460, JOURNAL 332
+one JOURNAL 341 | JOURNAL 277 | JOURNAL 365 | JOURNAL 444 : Sports multimedia
+1 of JOURNAL 301, JOURNAL 333, JOURNAL 334, JOURNAL 339, JOURNAL 340, JOURNAL 343, JOURNAL 435 : Multimedia and visual
+JOURNAL 392T
+one JOURNAL 326 | JOURNAL 328 : Sport in politics or culture
+1 any JOURNAL 300+ : One journalism elective
+note An internship of at least one credit.
+# International and outside study
+one JOURNAL 310 | JOURNAL 225 : International (study abroad or a language also counts)
+note Another area of study of at least 15 credits. A second major or a minor counts.
+
+== Political Science | Major | Page27547
+# Survey courses
+one POLISCI 101 | POLISCI 162 | POLISCI 181 | POLISCI 190A | POLISCI 255 : American politics
+one POLISCI 111 | POLISCI 121 : Comparative or world politics
+one POLISCI 171 | POLISCI 203 | POLISCI 270 | POLISCI 271 | POLISCI 272 | POLISCI 273 : Political theory
+# Upper-level courses
+POLISCI 377
+3 any POLISCI 300+ : Three more courses at 300 or above
+4 any POLISCI 200+ : Four more courses at 200 or above (one meets the Integrative Experience)
+# Global knowledge and skills
+note Three courses from one path: global courses, a certificate, study abroad, or a language in sequence.
+
+== Legal Studies | Major | Page26298
+# Legal studies
+LEGAL 101, LEGAL 450
+7 any LEGAL 200-499 : Seven legal studies courses, one of them an Integrative Experience
+# Outside the major
+note Three law-related liberal arts courses from the department's list.
+note Global Law and Society: three courses, study abroad, or a language path.
+
+== Public Policy | Major | Page26646
+# Introductory courses
+1 of "One 100-level Gateway Course" : Gateway course
+one PUBPOL 203 | ECON 103 | RES-ECON 102 : Economics for public policy
+one PUBPOL 204 | STATISTC 240 | RES-ECON 212 | PSYCH 240 | ANTHRO 281 | PUBHLTH 223 | OIM 240 : Statistics
+one PUBPOL 280 | POLISCI 280 : Public policy
+# Upper level
+PUBPOL 301, PUBPOL 302
+one PUBPOL 494DI | PUBPOL 496D : Capstone
+# Electives
+4 any PUBPOL 300+ : Four electives at 300 or above
+2 any PUBPOL 200+ : Two more electives
+
+== Sociology | Major | Page26488
+? General Sociology | Social Work and Social Welfare | Criminology, Law, and Deviance | Social Demography and Data Analytics | Labor and Community Advocacy
+# Core courses
+one SOCIOL 110 | SOCIOL 103 | SOCIOL 105 | SOCIOL 106 | SOCIOL 107 : Introductory course
+SOCIOL 212, SOCIOL 213, SOCIOL 301, SOCIOL 302
+1 any SOCIOL 200+ : Sociology elective (4 credits)
+note International/intercultural requirement: a department course, a semester of a language, or study abroad.
+# General sociology @1
+3 any SOCIOL 200+ : One each in criminology, culture and institutions, and inequality
+2 any SOCIOL 300+ : Two electives at 300 or above
+1 any SOCIOL 200+ : One more elective
+# Social work @2
+SOCIOL 328
+3 any SOCIOL 200+ : Three social work electives
+2 any SOCIOL 200+ : One criminology and one inequality elective
+# Criminology @3
+SOCIOL 241
+one SOCIOL 323 | SOCIOL 248 | SOCIOL 342 : Law or deviance
+2 any SOCIOL 200+ : Two criminology electives
+2 any SOCIOL 200+ : One inequality and one culture or institutions elective
+# Social demography @4
+SOCIOL 261
+2 any SOCIOL 300+ : Two advanced research methods courses
+3 any SOCIOL 200+ : One each in criminology, culture and institutions, and inequality
+# Labor and community @5
+1 any SOCIOL 200+ : Criminology, law, or deviance elective
+3 any SOCIOL/LABOR 200+ : Three labor and community advocacy courses
+2 any SOCIOL 200+ : Two more electives
+
+== Anthropology | Major | Page26005
+# Anthropology
+2 any ANTHRO 100-199 : Two foundation courses
+4 any ANTHRO 200+ : Four core courses, from your concentration if you declare one
+ANTHRO 364
+1 any ANTHRO 300+ : Integrated Experience course
+note Nine credits of international/intercultural study.
+note The department website has the full list of approved courses.
+
+== Social Thought and Political Economy | Major | Page26483
+# Seminars
+STPEC 320
+note Two introductory courses, required before Core Seminar I.
+note Two core seminars and two focus seminars.
+note Integrative Experience, and one internship of at least 3 credits.
+# Electives from the STPEC list
+note Five upper-level courses across social theory, political economy, gender and queer theory, race in the U.S., and non-Western perspectives.
+1 any HISTORY 100+ : One history course
+
+== Women, Gender, Sexuality Studies | Major | Page26548
+# Courses
+WGSS 201, WGSS 301, WGSS 310, WGSS 494TI
+4 any WGSS 200+ : Four WGSS courses at 200 or above
+note Further approved courses to reach 36 credits.
+
+== Afro-American Studies | Major | Page25996
+# Introduction
+AFROAM 101
+2 of "Humanities Group" : Humanities group
+2 of "History and Social Science Group" : History and social science group
+# Advanced courses
+4 any AFROAM 200-499 : Four advanced courses
+AFROAM 365, AFROAM 494DI, AFROAM 496
+
+== Education | Major | Page26106
+? Community Education and Social Change | Early Childhood (licensure) | Special Education (licensure)
+# Community education @1
+one EDUC 101 | EDUC 351 : Entry course
+one EDUC 115 | EDUC 167 | EDUC 218 | EDUC 229 : Social justice in education
+one EDUC 210 | EDUC 202 | EDUC 377 : Social justice in education II
+one HUMANDEV 270 | EDUC 306 : Human development
+one EDUC 376 | EDUC 312 | EDUC 527 : Technology
+EDUC 240, EDUC 375
+one EDUC 356 | EDUC 457I | SRVCLRNG 293 : Early field experience
+EDUC 398C
+one EDUC 393B | EDUC 566 | EDUC 390K : Leadership
+one EDUC 494RI | EDUC 494DI : Integrative Experience
+4 any EDUC 200+ : Four special interest courses
+# Admission courses @2
+MATH 113, MATH 114, HUMANDEV 270
+note You apply during sophomore year. The full licensure course list comes from the education advising center.
+# Admission courses @3
+MATH 113, MATH 114, HUMANDEV 270, EDUC 325
+note You apply during sophomore year. The full licensure course list comes from the education advising center.
+
+== English | Major | Page26126
+? English | Creative Writing | Writing, Rhetoric, and Literacy Studies
+# Literature
+ENGLISH 200
+1 any ENGLISH 200+ : Early modern British literature
+2 any ENGLISH 200+ : Two of: later British, American before 1865, American after 1865
+1 any ENGLISH 200+ : Global Anglophone or ethnic American literature
+# Electives @1
+1 any ENGLISH 400+ : Elective at 400 or above
+1 any ENGLISH 300+ : Elective at 300 or above
+1 any ENGLISH 200+ : Elective at 200 or above
+# Creative writing @2
+ENGLISH 254
+1 any ENGLISH 300+ : 300-level creative writing course
+1 any ENGLISH 400+ : 400-level creative writing course
+2 any ENGLISH 200+ : Two more creative writing electives
+# Writing and rhetoric @3
+ENGLISH 250
+1 any ENGLISH 300+ : Public or professional writing
+1 any ENGLISH 400+ : Writing theory or teaching of writing
+note Further electives for this concentration are on the catalog page.
+# Writing and Integrative Experience
+ENGLISH 300
+1 any ENGLISH 300+ : Integrative Experience course
+
+== History | Major | Page26176
+# Introductory courses
+2 of HISTORY 100, HISTORY 101, HISTORY 120, HISTORY 121, HISTORY 130, HISTORY 131, HISTORY 180, HISTORY 181 : One matching pair, for example 100 and 101
+# Methods and writing
+HISTORY 275, HISTORY 450
+# Upper-level courses
+7 any HISTORY 200-499 : Seven more upper-level courses (12 courses in total)
+note At least two of your courses must be non-Western.
+
+== Art History | Major | Page26602
+# Survey courses
+2 of ART-HIST 100, ART-HIST 110, ART-HIST 115, ART-HIST 116, ART-HIST 118 : Two survey courses
+# Upper-level courses
+7 any ART-HIST 200+ : Courses covering three time periods and four geographical areas
+3 any ART-HIST 200+ : Three upper-level electives
+ART-HIST 370, ART-HIST 415
+note One course can cover both a period and an area. The minimum is 13 courses.
+
+== Art | Major | Page26609
+? BFA Art and Design | BFA Art Education | BA Studio Art
+# What the catalog lists
+note First-year Foundations Program in drawing, design, creative software, and color theory.
+4 any ART-HIST 100+ : Four courses in art history or visual culture
+4 any ART 200+ : Studio courses in your area
+note The department publishes the full studio sequence for each degree.
+# Language @3
+note The college's foreign language requirement.
+
+== Philosophy | Major | Page26413
+# Required areas
+1 of "One course in logic" : Logic
+1 of "One course in value theory" : Value theory
+1 of "One course in History (A)" : History of philosophy A
+1 of "One course in History (B)" : History of philosophy B
+2 of PHIL 175, PHIL 335, PHIL 341, PHIL 342, PHIL 346, PHIL 353, PHIL 355, PHIL 383 : Metaphysics and epistemology
+# Electives
+4 any PHIL 300+ : More philosophy courses (10 in total, 7 at 300 or above)
+
+== Classics | Major | Page26071
+? Classical Civilization | Greek and Latin Languages | Classical Archaeology
+# Classics courses @1,3
+note Classics courses for your concentration; the department sets the number.
+4 any CLASSICS 200+ : Classics courses
+# Greek and Latin @2
+note Greek and Latin courses for your concentration; the department sets the number.
+4 any GREEK/LATIN 200+ : Greek and Latin courses
+# Advising
+note Confirm the full list with the undergraduate program director.
+
+== Classics and Philosophy | Major | Page26071
+# What the catalog lists
+2 of PHIL 100, PHIL 110 : Introductory philosophy
+2 of PHIL 320, PHIL 328 : Ancient philosophy
+note Four years of ancient Greek.
+
+== Comparative Literature | Major | Page26248
+? General languages and literature | With a third language | Literature and a related discipline
+# Comparative literature
+6 any COMP-LIT 200+ : Six comparative literature courses, at most two at the 200 level
+# Languages @1
+note Four upper-level courses in a first language (often English) and three in a second language.
+# Languages @2
+note Upper-level courses in two languages plus elementary work in a third.
+# Languages and discipline @3
+note Three upper-level courses in a first language, two in a second, and four in a related department.
+
+== Film Studies | Major | Page26653
+? Film History, Theory, and Criticism | International Cinemas | Film Production
+# Core
+1 of "Introductory course" : Introductory course
+1 of "History of Cinema course" : History of cinema
+1 of "Film Genres & Auteurs course" : Genres and auteurs
+1 of "Film Theory course" : Film theory
+FILM-ST 375
+one FILM-ST 494N | FILM-ST 494P : Integrative Experience
+# Concentration @1
+3 of "Concentration 1: Film History" : Concentration courses
+# Concentration @2
+3 of "International Cinemas: World and Global" : Concentration courses
+# Concentration @3
+3 of "Concentration 3: Film Production" : Concentration courses
+# Electives
+5 any FILM-ST 300+ : Five electives
+
+== Theater | Major | Page26528
+# Required courses
+THEATER 130, THEATER 140, THEATER 160, THEATER 110
+2 any THEATER 300+ : Two upper-level dramaturgy courses, one for Junior Year Writing
+2 any THEATER 300+ : Two upper-level performance courses
+2 any THEATER 300+ : Two upper-level design, technology, and management courses
+2 any THEATER 100+ : Two theater electives
+1 of "Any one of the following" : Integrative Experience
+
+== Music | Major | Page26369
+? Bachelor of Music | Bachelor of Arts
+# Common core
+MUSIC 112, MUSIC 113, MUSIC 212, MUSIC 213, MUSIC 312, MUSIC 114, MUSIC 115, MUSIC 214, MUSIC 215, MUSIC 350
+note Ensembles and applied lessons for your instrument and concentration.
+# Bachelor of Music @1
+MUSIC 325
+note Class piano (MUSIC 130 to 133).
+
+== Dance | Major | Page26375
+? Bachelor of Fine Arts | Bachelor of Arts
+# Technique and theory @1
+note Dance technique, 16 courses: ballet, modern, jazz, and electives.
+note Composition (3), history and culture (2), improvisation, production, rhythmic analysis, scientific foundations, and practicums (4).
+note One elective each in music, art, and theater.
+# Technique and theory @2
+note Dance technique, 8 courses: ballet, modern, jazz, and electives.
+note Composition (2), history and culture (2), improvisation, rhythmic analysis, scientific foundations, and theory or practice electives.
+# Science
+one KIN 100 | KIN 110 : Kinesiology
+
+== Linguistics | Major | Page26303
+# Core
+LINGUIST 201, LINGUIST 301, LINGUIST 302
+one LINGUIST 402 | LINGUIST 414 | LINGUIST 470 : Speech sounds
+LINGUIST 510
+# Electives
+7 any LINGUIST 200+ : Seven linguistics electives
+
+== Computational Linguistics | Major | Page26303
+# Linguistics
+LINGUIST 305, LINGUIST 429H, LINGUIST 409, LINGUIST 201, LINGUIST 301, LINGUIST 302, LINGUIST 510
+one LINGUIST 394BI | LINGUIST 412 : Integrative Experience
+# Computer science and math
+CICS 110, CICS 160, CICS 210, COMPSCI 485
+1 any COMPSCI 200+ : One more COMPSCI course
+MATH 131, MATH 132
+1 any COMPSCI/LINGUIST 400+ : Floating elective
+
+== Linguistics and Psychology | Major | Page26303
+# Required courses
+within "Linguistics and Psychology"
+LINGUIST 201, LINGUIST 401, LINGUIST 402, PSYCH 100, PSYCH 240, PSYCH 241
+one LINGUIST 411 | LINGUIST 509 | LINGUIST 510 : Linguistics
+2 of PSYCH 315, PSYCH 330, PSYCH 350 : Psychology core
+one LINGUIST 412 | PSYCH 318 : Language processing
+2 any LINGUIST/PSYCH 300+ : Two electives
+
+== Linguistics and Philosophy | Major | Page26303
+# Linguistics
+LINGUIST 201, LINGUIST 301, LINGUIST 302, LINGUIST 411, LINGUIST 510
+one LINGUIST 394BI | LINGUIST 412 : Integrative Experience
+# Philosophy
+PHIL 310
+one PHIL 542 | PHIL 551 : Epistemology or metaphysics
+one PHIL 341 | PHIL 342 : Introduction
+1 of PHIL 511, PHIL 512, PHIL 513, PHIL 514 : Logic
+1 of PHIL 335, PHIL 346, PHIL 350, PHIL 546, PHIL 553, PHIL 555 : Elective
+one LINGUIST 305 | LINGUIST 350 | PHIL 400 : Junior Year Writing
+
+== Linguistics and Japanese | Major | Page26303
+# Language preparation
+JAPANESE 126, JAPANESE 246, JAPANESE 326, JAPANESE 327
+# Linguistics
+LINGUIST 201, LINGUIST 301, LINGUIST 302
+3 of LINGUIST 404, LINGUIST 411, LINGUIST 412, LINGUIST 414, LINGUIST 503, LINGUIST 505, LINGUIST 510 : Linguistics electives
+# Japanese
+3 of "Group I. Three of the following" : Group I
+2 of "Group II. Two of the following" : Group II
+1 of "Group III. One of the following" : Group III
+one LINGUIST 305 | JAPANESE 381 : Junior Year Writing
+
+== Linguistics and Spanish | Major | Page26303
+# Language preparation
+within "Linguistics and Spanish"
+SPANISH 110, SPANISH 120, SPANISH 230, SPANISH 240
+# Linguistics
+LINGUIST 201, LINGUIST 401, LINGUIST 402
+3 of LINGUIST 101, LINGUIST 370, LINGUIST 389, LINGUIST 394BI, LINGUIST 404, LINGUIST 414, LINGUIST 503, LINGUIST 505, LINGUIST 510 : Linguistics electives
+# Spanish
+SPANISH 311, SPANISH 378, SPANISH 470
+one SPANISH 320 | SPANISH 321 | SPANISH 322 | SPANISH 323 : Literature
+one SPANISH 415 | SPANISH 417 : Culture
+one SPANISH 471 | SPANISH 472 | SPANISH 473 | SPANISH 475 | SPANISH 497SX | SPANISH 512 | SPANISH 579 : Hispanic linguistics
+
+== Linguistics and Portuguese | Major | Page26303
+# Language preparation
+PORTUG 110, PORTUG 120, PORTUG 230, PORTUG 240
+# Linguistics
+LINGUIST 201, LINGUIST 401, LINGUIST 402
+3 of LINGUIST 101, LINGUIST 389, LINGUIST 394BI, LINGUIST 404, LINGUIST 414, LINGUIST 503, LINGUIST 505, LINGUIST 510 : Linguistics electives
+# Portuguese
+PORTUG 301, PORTUG 311, PORTUG 312
+one PORTUG 320 | PORTUG 321 | PORTUG 322 : Literature
+one PORTUG 315 | PORTUG 316 | PORTUG 497B : Culture
+1 any PORTUG 400+ : One upper-level elective
+
+== Linguistics and Russian | Major | Page26303
+# Language preparation
+RUSSIAN 110, RUSSIAN 120, RUSSIAN 230, RUSSIAN 240
+# Linguistics
+LINGUIST 201, LINGUIST 401, LINGUIST 411, LINGUIST 414
+one LINGUIST 402 | LINGUIST 370 : Speech sounds
+# Russian
+RUSSIAN 301, RUSSIAN 302, RUSSIAN 560, RUSSIAN 561, RUSSIAN 563
+
+== Judaic Studies | Major | Page26194
+# Required courses
+JUDAIC 101, JUDAIC 102
+6 any JUDAIC 200+ : Six upper-division courses
+note Two years of modern Hebrew or another approved Judaic language.
+
+== Middle Eastern Studies | Major | Page26201
+# Required courses
+HISTORY 130
+one HISTORY 131 | MIDEAST 151 : Middle East history II
+6 any MIDEAST 200+ : Six upper-level courses
+one MIDEAST 389 | HISTORY 450 : Junior Year Writing
+note Two years of a language of the region, usually Arabic.
+note An approved Integrative Experience seminar.
+
+== Chinese | Major | Page26235
+# Required courses
+CHINESE 375, CHINESE 426, CHINESE 427, CHINESE 450, CHINESE 381
+one CHINESE 555 | CHINESE 562 | CHINESE 570 | CHINESE 563 : Pre-modern Chinese
+one CHINESE 394PI | CHINESE 394WI : Integrative Experience
+# Electives
+3 of "9 credits from among the following" : Language and literature
+2 of "6 credits from among the following" : Culture and history
+
+== Japanese | Major | Page26242
+? Literature and Culture | Culture
+# Required courses
+JAPANESE 135, JAPANESE 436, JAPANESE 437, JAPANESE 381
+1 of "Common Electives" : Common elective
+one JAPANESE 494RI | JAPANESE 494SI : Integrative Experience
+# Literature and culture @1
+4 of JAPANESE 432, JAPANESE 434, JAPANESE 532, JAPANESE 536, JAPANESE 537, JAPANESE 597F : Language electives
+3 of "and 9 credits from among" until "* Japanese 494SI" : Literature and culture electives
+# Culture @2
+7 of "OR Option 2: CULTURE CONCENTRATION" : Culture concentration
+
+== French and Francophone Studies | Major | Page26256
+# Required courses
+FRENCHST 240, FRENCHST 371, FRENCHST 473, FRENCHST 384, FRENCHST 386, FRENCHST 303, FRENCHST 494SI
+# Electives
+3 any FRENCHST 300+ : One course in each of three areas or periods
+
+== Italian Studies | Major | Page26264
+# Required courses
+ITALIAN 230, ITALIAN 240, ITALIAN 371
+one ITALIAN 324 | ITALIAN 325 : Literature survey
+ITALIAN 303, ITALIAN 394MI
+# Electives
+6 any ITALIAN 200+ : Area courses (eight, counting the two courses above)
+
+== Portuguese | Major | Page26286
+# Language preparation
+PORTUG 230, PORTUG 240, PORTUG 312
+2 of PORTUG 301, PORTUG 302, PORTUG 305, PORTUG 306, PORTUG 311, PORTUG 470 : Advanced language
+# Upper level
+6 any PORTUG 300+ : Six more upper-level courses
+note An Integrative Experience course, for primary majors.
+
+== Spanish | Major | Page26279
+# Advanced language
+SPANISH 312
+2 of SPANISH 301, SPANISH 306, SPANISH 310, SPANISH 311 : Two more language electives
+# Upper level
+5 any SPANISH 320+ : Five courses numbered 320 or above
+3 any SPANISH 400+ : Three courses numbered 400 or above
+SPANISH 394PI, SPANISH 494RI
+
+== German and Scandinavian Studies | Major | Page26270
+? German | STEM-German
+# German concentration @1
+GERMAN 110, GERMAN 120, GERMAN 230, GERMAN 240, GERMAN 310, GERMAN 311, GERMAN 320, GERMAN 425
+6 any GERMAN 200+ : Six more courses across the department's areas
+# STEM-German concentration @2
+GERMAN 110, GERMAN 120, GERMAN 230, GERMAN 231, GERMAN 240, GERMAN 241, GERMAN 312, GERMAN 322
+4 any GERMAN 200+ : 12 more credits approved by the department
+
+== Russian, Eurasian and Polish Studies | Major | Page26476
+# Language core
+RUSSIAN 110, RUSSIAN 120, RUSSIAN 230, RUSSIAN 240, RUSSIAN 301, RUSSIAN 302
+# Area courses
+note Six courses on the Russian, East European, and Eurasian area, in at least three disciplines.
+note The catalog page lists the remaining courses toward the total of 14.
+
+== Food Science | Major | Page26143
+? Food Science and Technology | Food Studies | Culinary Science
+# Basic science @1
+MATH 127, MATH 128, CHEM 111, CHEM 112, CHEM 261, CHEM 262, CHEM 269
+note Biology, physics, microbiology, and biochemistry courses.
+# Basic science @2,3
+CHEM 111, CHEM 112, CHEM 250
+# Food science
+4 any FOOD-SCI 300+ : Food science courses; the department has the full list
+
+== Animal Science | Major | Page26541
+? Animal Management | Animal Biotechnology and Research | Equine Science
+use Veterinary core
+# Concentration @1
+within "Animal Management Concentration/Subplan"
+ANIMLSCI 320, ANIMLSCI 333, ANIMLSCI 392A, ANIMLSCI 421, ANIMLSCI 472
+1 of "Complete ONE Laboratory Course" : Laboratory course
+4 of "Complete 8 credits from the list" : Hands-on management (8 credits)
+1 of "Complete 3 credits from the list" : Electives (3 credits)
+# Concentration @2
+within "Animal Biotechnology and Research Concentration/Subplan"
+ANIMLSCI 333, ANIMLSCI 365, ANIMLSCI 366, ANIMLSCI 392A, ANIMLSCI 421, ANIMLSCI 455, ANIMLSCI 456, ANIMLSCI 472
+2 of "Complete 6 credits of Biotechnology Research" : Biotechnology research (6 credits)
+# Concentration @3
+within "Equine Science Concentration/Subplan"
+ANIMLSCI 236, ANIMLSCI 256, ANIMLSCI 320, ANIMLSCI 373, ANIMLSCI 392A, ANIMLSCI 421
+2 of "Complete 6 credits of advanced equine" : Advanced equine management (6 credits)
+1 of "Complete ONE Laboratory Course" : Laboratory course
+
+== Veterinary core | Shared | Page26541
+# Animal science core
+ANIMLSCI 101, ANIMLSCI 103, ANIMLSCI 220, ANIMLSCI 260, ANIMLSCI 285, ANIMLSCI 311
+one ANIMLSCI 494EI | ANIMLSCI 494GI | ANIMLSCI 494PI : Integrative Experience
+# Other departments
+BIOLOGY 151, BIOLOGY 152, BIOLOGY 153, CHEM 111, CHEM 112
+one CHEM 261 | CHEM 250 : Organic chemistry
+BIOCHEM 320, MICROBIO 310, NATSCI 387
+one STATISTC 111 | STATISTC 240 | RES-ECON 212 : Statistics
+
+== Pre-Veterinary Science | Major | Page26541
+use Veterinary core
+# Pre-veterinary requirements
+ANIMLSCI 366
+one ANIMLSCI 472 | ANIMLSCI 572 : Immunity
+ANIMLSCI 521, CHEM 262, CHEM 269
+one MATH 127 | MATH 131 : Calculus
+PHYSICS 131, PHYSICS 132
+note Organic chemistry has to be CHEM 261 for pre-veterinary students, not CHEM 250.
+
+== Veterinary Technology | Major | Page26541
+# Amherst campus
+within "Requirements for Veterinary Technology Majors"
+ANIMLSCI 105, ANIMLSCI 115, ANIMLSCI 125, ANIMLSCI 221, ANIMLSCI 222, ANIMLSCI 366, ANIMLSCI 375
+BIOLOGY 151, BIOLOGY 152, BIOLOGY 153, CHEM 111, MATH 104
+one STATISTC 111 | STATISTC 240 | RES-ECON 212 : Statistics
+# Charles River campus
+ANIMLSCI 333, ANIMLSCI 355, ANIMLSCI 410, ANIMLSCI 415, ANIMLSCI 425, ANIMLSCI 435, ANIMLSCI 455V, ANIMLSCI 465, ANIMLSCI 475, ANIMLSCI 485, ANIMLSCI 492V, ANIMLSCI 494VI, NATSCI 387
+note Senior internships (ANIMLSCI 498V).
+
+== Applied Plant and Soil Sciences | Major | Page26511
+# Core
+STOCKSCH 105, STOCKSCH 108, STOCKSCH 384, STOCKSCH 505
+# Sciences
+BIOLOGY 151, BIOLOGY 152, BIOLOGY 283, BIOLOGY 285, CHEM 111, CHEM 112
+1 of "Ecosystems Studies" : Ecosystems
+2 of "General Science" : General science (6 credits)
+1 of "Experimental Techniques Course" : Experimental techniques
+2 any MATH/STATISTC 100+ : Two semesters of math or statistics
+NATSCI 494I, NATSCI 387
+
+== Sustainable Food and Farming | Major | Page26520
+# Stockbridge core
+STOCKSCH 105, STOCKSCH 108
+one STOCKSCH 117 | CHEM 111 : Chemistry
+one MATH 104 | MATH 101 : Mathematics
+one STOCKSCH 382 | NATSCI 387 : Junior Year Writing
+one STOCKSCH 379 | STOCKSCH 494I : Integrative Experience
+# Food and farming core
+STOCKSCH 165
+one STOCKSCH 186 | STOCKSCH 270 | STOCKSCH 378 : Environmental issues
+one STOCKSCH 263 | STOCKSCH 355 | STOCKSCH 356 | STOCKSCH 358 : Social and community issues
+one STOCKSCH 266 | STOCKSCH 354 | ACCOUNTG 221 | MARKETNG 301 : Economic and business issues
+# Electives
+9 any STOCKSCH 200+ : 27 credits of electives
+
+== Individual Concentration (BDIC) | Major | Page26024
+# Required courses
+BDIC 396P, BDIC 350, BDIC 494I
+note At least 12 upper-division courses in your own concentration, from three or more departments.
+
+== Arboriculture and Community Forest Management | Associate | Page26515
+# Courses
+each "First Semester"
+each "Second Semester"
+each "Third Semester"
+each "Fourth Semester"
+note Advisor-approved electives.
+
+== Landscape Contracting | Associate | Page26517
+# Courses
+each "First Semester"
+each "Second Semester"
+each "Third Semester"
+each "Fourth Semester"
+
+== Horticultural Science | Associate | Page26523
+# Courses
+STOCKSCH 105, STOCKSCH 108, STOCKSCH 192F, STOCKSCH 101, STOCKSCH 104, STOCKSCH 198G, STOCKSCH 255, STOCKSCH 113, STOCKSCH 170
+one STOCKSCH 200 | STOCKSCH 315 : Propagation or greenhouse management
+one STOCKSCH 111 | STOCKSCH 301 : Plant pathology
+one STOCKSCH 360 | STOCKSCH 305 | STOCKSCH 320 | STOCKSCH 210 : Production
+one STOCKSCH 335 | STOCKSCH 311 : Greenhouse or cut flower production
+one ENGLWRIT 112 | ENGLWRIT 111 : Writing
+note Advisor-approved horticulture electives and a math course set by placement.
+
+== Sustainable Food and Farming | Associate | Page26519
+# Courses
+each "First Semester"
+each "Second Semester"
+each "Third Semester"
+each "Fourth Semester"
+note Advisor-approved electives, at least 22 credits.
+
+== Turfgrass Science and Management | Associate | Page26525
+# Courses
+STOCKSCH 105, STOCKSCH 108, STOCKSCH 192F, STOCKSCH 230
+each "Second Semester"
+each "Third Semester"
+STOCKSCH 182, STOCKSCH 234, STOCKSCH 340
+note Advisor-approved electives.

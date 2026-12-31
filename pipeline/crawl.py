@@ -16,6 +16,7 @@ EDITION = "2026-2027"
 BASE = f"https://catalog.umass.edu/undergradguide/{EDITION}/"
 CICS_URL = "https://content.cs.umass.edu/content/{term}-course-description"
 CICS_TERMS = ["spring-2025", "fall-2025", "spring-2026", "fall-2026", "spring-2027"]
+EXTRA_PAGES = ["Page26700.html", "Page26875.html", "Page26861.html", "Page26866.html", "Page26871.html", "Page26873.html"]
 CACHE = Path(__file__).parent / ".cache"
 LINK = re.compile(r'<a [^>]*href="((?:Chapter|Page)\d+\.html)"([^>]*)>(.*?)</a>', re.S)
 
@@ -82,6 +83,10 @@ def main() -> None:
             queue = nested
         pages = dict.fromkeys(h for d in manifest for h, _ in d["pages"])
         list(pool.map(lambda h: fetch(h, BASE + h), pages))
+
+    # The shared Isenberg core, and minors that sit outside a department chapter.
+    for name in EXTRA_PAGES:
+        fetch(name, BASE + name)
 
     # Neither of these uses a query string, so both are open to crawlers.
     fetch("subjects.html", "https://www.umass.edu/courses/")

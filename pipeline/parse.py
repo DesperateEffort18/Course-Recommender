@@ -61,6 +61,9 @@ ALIASES = {
     "PUBHEALTH": "PUBHLTH", "ENGLWRT": "ENGLWRIT", "PHYS": "PHYSICS", "MICROBIOLOGY": "MICROBIO",
     "ITAL": "ITALIAN", "LING": "LINGUIST", "COMPLIT": "COMP-LIT", "FILMST": "FILM-ST",
     "JOURNALISM": "JOURNAL", "ENVIRSC": "ENVIRSCI", "LANDSCAPE": "LANDARCH", "BIOCHEMISTRY": "BIOCHEM",
+    "SOC": "SOCIOL", "ENGWRIT": "ENGLWRIT", "ENVISCI": "ENVIRSCI", "NUTRI": "NUTRITN", "GEOSCIENCES": "GEO-SCI",
+    "ACCOUNTNG": "ACCOUNTG", "ACCTG": "ACCOUNTG", "ACCNT": "ACCOUNTG", "ENVSCI": "ENVIRSCI", "MKTG": "MARKETNG",
+    "SPAN": "SPANISH", "BME": "BMED-ENG", "TH": "THEATER", "SCHMGT": "SCH-MGMT", "ASIANSTUDIES": "ASIAN-ST", "SRVCLRING": "SRVCLRNG", "HUMDEV": "HUMANDEV", "PORT": "PORTUG", "FRST": "FRENCHST",
 }
 GEN_ED = {
     "CW": "College Writing", "R1": "Basic Math Skills", "R2": "Analytic Reasoning",
@@ -91,17 +94,28 @@ def clean(fragment: str) -> str:
     return re.sub(r"\s+", " ", text.replace("\u200b", "")).strip()
 
 
-def page_lines(name: str) -> list[str]:
-    """Readable lines of a cached catalog page. Headings start with '## '."""
+def page_blocks(name: str) -> list[tuple[int, str]]:
+    """(heading level or 0, text) for each block of a cached catalog page."""
     text = (CACHE / name).read_text("utf-8")
     text = text[text.find('class="printcontent"'):].split(">", 1)[1]
     text = re.split(r"©|<footer|initializeStaticPage", text)[0]
     text = re.sub(r"(?s)<h1[^>]*>.*?</h1>", "", text)
     text = re.sub(r"\s+", " ", text)
-    text = re.sub(r"<h([2-6])[^>]*>(.*?)</h\1>", r"\n## \2\n", text)
-    text = re.sub(r"<(?:br|/p|/li|/tr|/div)[^>]*>", "\n", text)
-    lines = [clean(line) for line in text.split("\n")]
-    return [line for line in lines if line and line != "##"]
+    text = re.sub(r"<h([2-6])[^>]*>(.*?)</h\1>", r"\n#\1 \2\n", text)
+    text = re.sub(r"<(?:br|/p|/?li|/?ul|/?ol|/tr|/div)\b[^>]*>", "\n", text)
+    text = re.sub(r"(\d{3})(?=[A-Z][a-z])", r"\1 ", text)  # 'LINGUIST 201How Language Works'
+    blocks = []
+    for line in text.split("\n"):
+        m = re.match(r"\s*#([2-6]) (.*)", line)
+        body = clean(m[2] if m else line)
+        if body:
+            blocks.append((int(m[1]) if m else 0, body))
+    return blocks
+
+
+def page_lines(name: str) -> list[str]:
+    """Readable lines of a cached catalog page. Headings start with '## '."""
+    return [f"## {text}" if level else text for level, text in page_blocks(name)]
 
 
 def load_subjects() -> dict[str, str]:
@@ -171,6 +185,9 @@ def parse_title(rest: str, default: tuple[float, float]) -> dict | None:
     for m in GEN_ED_GROUP.finditer(rest):
         gen_ed += split_gen_ed(m[1])
     rest = GEN_ED_GROUP.sub(" ", rest)
+    # '(2nd sem, winter and summer)' and '(both sem and summer)' name more than the regular semesters.
+    rest = re.sub(r"\b(1st|2nd|both) sem(?:esters?)?(?:,\s*|\s+and\s+)(?=winter|summer)",
+                  lambda m: {"1st": "fall, ", "2nd": "spring, ", "both": "fall, spring, "}[m[1].lower()], rest, flags=re.I)
     for m in SEMESTER.finditer(rest):
         terms += semesters(m[1])
     rest = SEMESTER.sub(" ", rest)

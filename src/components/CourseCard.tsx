@@ -7,7 +7,7 @@ import type { Course } from '../lib/types';
 interface Props {
   course: Course;
   result?: Result;
-  programName?: string;
+  programNames?: string[];
   genEdNames: Record<string, string>;
   taken: Set<string>;
   semesters: string[];
@@ -16,12 +16,12 @@ interface Props {
   onTaken: (code: string) => void;
 }
 
-function reasons(result: Result | undefined, programName: string | undefined): string {
+function reasons(result: Result | undefined, programNames: string[] | undefined): string {
   if (!result) return '';
   const parts: string[] = [];
   if (result.matched.length) parts.push(`Title mentions ${result.matched.slice(0, 3).join(', ')}`);
   else if (result.related) parts.push(`\u201c${result.related.title}\u201d is close to \u201c${result.related.query}\u201d`);
-  if (result.inProgram && programName) parts.push(`named in the ${programName} requirements`);
+  if (programNames?.length) parts.push(`listed in the ${programNames.join(' and ')} requirements`);
   const text = parts.join('; ');
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
@@ -41,9 +41,9 @@ export function Prereqs({ course, taken }: { course: Course; taken: Set<string> 
 }
 
 export function CourseCard(props: Props) {
-  const { course, result, programName, genEdNames, taken, semesters, plannedIn, onPlan, onTaken } = props;
+  const { course, result, programNames, genEdNames, taken, semesters, plannedIn, onPlan, onTaken } = props;
   const [open, setOpen] = useState(false);
-  const why = reasons(result, programName);
+  const why = reasons(result, programNames);
   const description = course.description?.replace(/\s*Prerequisites?:.*$/, '');
   const long = (description?.length ?? 0) > 220;
   const when = course.offered?.length ? course.offered.at(-1) : course.terms?.join(' & ');

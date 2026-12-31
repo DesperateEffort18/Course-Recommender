@@ -1,19 +1,19 @@
 # Course Recommender for UMass Amherst
 
-Describe what interests you and get matching courses from across the university, see your program's
-requirements, and plan your semesters.
+Pick your majors and minors, see everything they require in one place, and get a semester-by-semester plan
+built around what interests you.
 
-It covers 3,704 undergraduate courses in 99 subjects, and 138 majors, minors and associate programs, from the
+It covers 93 majors, 61 minors and 5 associate programs, and 3,941 undergraduate courses, from the
 2026-2027 Guide to Undergraduate Programs. It runs entirely in the browser: no server, API key or account.
 
 ## Features
 
+- **Several programs at once.** Add any mix of majors and minors, and choose the degree or concentration for each.
+- **Combined requirements.** Every requirement with what you've taken, what's planned and what's left. Courses that count for more than one program are marked, and the Gen Eds are included.
+- **A recommended plan.** Fills each requirement, picks electives and Gen Eds that match your interests, prefers courses that count twice, and orders everything by prerequisites, season and level.
+- **Yours to change.** Every course says why it's there and can be swapped, moved or removed. Rebuilding keeps the courses you placed and avoids the ones you removed.
 - **Search by meaning.** "Hotels and restaurants" finds *Lodging Operations Management*. Separate interests with commas to mix them.
-- **Reasons.** Each result says why it matched: a word in the title, a related word, or your program's requirements.
-- **Program requirements.** The official text for each program, with every course code clickable to mark it taken.
-- **Prerequisites.** Compared with the courses you've taken, where the source publishes them.
-- **Semester planner.** Flags prerequisites taken out of order, courses planned for the wrong season, and semesters over 18 credits. Plans can be shared by link.
-- **Filters** for subject, level, credits, semester and Gen Ed.
+- **Paste your courses** from SPIRE, and share a plan by link.
 
 ## Does the search work?
 
@@ -22,8 +22,8 @@ It covers 3,704 undergraduate courses in 99 subjects, and 138 majors, minors and
 | Ranking | Precision@5 | Precision@10 | No relevant result in top 5 |
 | --- | --- | --- | --- |
 | Keyword count (version 1's fallback) | 22% | 15% | 24 of 36 |
-| BM25 only | 80% | 67% | 2 of 36 |
-| BM25 + word vectors | 90% | 81% | 0 of 36 |
+| BM25 only | 80% | 68% | 2 of 36 |
+| BM25 + word vectors | 91% | 81% | 0 of 36 |
 
 Relevance is judged by hand-written patterns in `eval/queries.ts`. The same queries guided some tuning and there is
 no held-out set, so treat these numbers as a comparison between methods rather than an accuracy guarantee.
@@ -31,15 +31,24 @@ no held-out set, so treat these numbers as a comparison between methods rather t
 ## How it works
 
 1. `pipeline/crawl.py` downloads the catalog, the CICS course pages and the registrar's Gen Ed list.
-2. `pipeline/parse.py` turns about 90 differently formatted department pages into course records, and finds course codes in program requirements.
-3. `pipeline/build.py` writes the data files and averages 100-dimensional word vectors into one vector per course, giving common words less weight.
-4. In the browser, `src/lib/search.ts` combines BM25 keyword scores with the cosine similarity of those vectors.
+2. `pipeline/parse.py` turns about 90 differently formatted department pages into course records.
+3. `pipeline/requirements/` holds each program's requirements in a small text format, written by hand from the catalog. `pipeline/requirements.py` reads it and fails the build if a required course isn't on that program's official page.
+4. `pipeline/build.py` writes the data files and averages 100-dimensional word vectors into one vector per course, giving common words less weight.
+5. In the browser, `src/lib/search.ts` combines BM25 keyword scores with the cosine similarity of those vectors.
+6. `src/lib/requirements.ts` assigns courses to requirements with augmenting paths, so a course moves to another requirement when that lets one more count.
+7. `src/lib/planner.ts` fills the least flexible requirement first, brings prerequisites along, then schedules semester by semester, putting the longest prerequisite chains first.
+
+I first tried parsing requirements automatically. Departments word them too differently ("three from the following", "9 credits
+from among", tables), and mistakes there would mislead students, so I switched to a structured file with an automatic check.
 
 I chose word vectors over a hosted embedding model because most departments publish only course titles, and small vectors
 can run on the student's device for free. The tradeoff is that they know words, not sentences, so long or subtle queries do less well.
 
 ## Limits
 
+- The check confirms that course codes are on the official page. It can't confirm that I read "choose two" correctly, so the app shows the official wording next to each program.
+- Rules that a course list can't express, such as grade minimums and approved outside fields, appear as notes to check with an advisor.
+- The order of common sequences such as calculus and chemistry is partly my own list, because most departments don't publish prerequisites.
 - The guide has no descriptions or prerequisites for most departments. Descriptions cover 142 courses, mostly computing and Afro-American Studies. The app says so rather than implying there are none.
 - "Usually fall" comes from the guide, not live schedules. The university's class search asks crawlers not to query it, so this project doesn't.
 - This is not a degree audit. Check SPIRE and your advisor.
@@ -49,7 +58,7 @@ can run on the student's device for free. The tradeoff is that they know words, 
 ```bash
 npm install
 npm run dev
-npm test
+npm test   # includes building a four-year plan for every program and concentration
 ```
 
 To refresh the data:

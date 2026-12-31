@@ -1,5 +1,6 @@
 import { levelOf, subjectOf, type Course, type VectorData } from './types';
 import { checkPrereqs } from './prereq';
+import { accepts, type Row } from './requirements';
 
 const STOP = new Set(
   `a an and any are as at be by for from has have how i ii iii iv in into is it its of on or other our that the their
@@ -101,14 +102,16 @@ export interface Filters {
   term?: string;
   credits?: number;
   readyOnly?: boolean;
+  /** Only courses that count for this requirement. */
+  requirement?: Row;
 }
 
 export interface Context {
   taken?: Set<string>;
-  /** Courses named in the chosen program's requirements. */
+  /** Courses named in the requirements of the student's programs. */
   program?: Set<string>;
-  /** The program's own subject code, a mild preference. */
-  subject?: string | null;
+  /** Their own subject codes, a mild preference. */
+  subjects?: Set<string>;
   filters?: Filters;
 }
 
@@ -127,6 +130,7 @@ const GENERIC =
 
 export function passes(course: Course, filters: Filters, taken: Set<string>): boolean {
   if (taken.has(course.code)) return false;
+  if (filters.requirement && !accepts(filters.requirement.rule, course)) return false;
   if (filters.subject && subjectOf(course.code) !== filters.subject) return false;
   if (filters.levels?.length && !filters.levels.includes(Math.min(levelOf(course.code), 500))) return false;
   if (filters.genEd?.length && !filters.genEd.every((g) => course.genEd?.includes(g))) return false;
@@ -146,6 +150,16 @@ interface Doc {
   length: number;
 }
 
+export const CLEAR_MATCH = 0.45;
+
+const splitInterests = (query: string) => query.split(/[,;\n]+/).map(tokenize).filter((t) => t.length);
+
+/** The best interest dominates; matching several at once earns a bonus. */
+function combine(parts: number[][], i: number): number {
+  const scores = parts.map((p) => p[i]).sort((a, b) => b - a);
+  return scores[0] + 0.35 * scores.slice(1).reduce((a, b) => a + b, 0);
+}
+
 export class CourseSearch {
   readonly courses: Course[];
   private docs: Doc[];
@@ -160,12 +174,12 @@ export class CourseSearch {
       const add = (text: string, weight: number) => {
         for (const w of tokenize(text)) terms.set(stem(w), (terms.get(stem(w)) ?? 0) + weight);
       };
-      add(c.title, 3);
+      if (!c.untitled) add(c.title, 3);
       add(subjects[subjectOf(c.code)] ?? '', 1.5);
       // Measured before the description: only some subjects publish one, and having one is no penalty.
       const length = [...terms.values()].reduce((a, b) => a + b, 0);
       add((c.description ?? '').replace(/Prerequisites?:.*$/, ''), 0.5);
-      return { terms, title: tokenize(c.title), length };
+      return { terms, title: c.untitled ? [] : tokenize(c.title), length };
     });
     this.meanLength = this.docs.reduce((a, d) => a + d.length, 0) / (this.docs.length || 1);
     const df = new Map<string, number>();
@@ -183,18 +197,9 @@ export class CourseSearch {
     return score;
   }
 
-  /** Each comma-separated interest is scored on its own, so mixing interests works. */
-  search(query: string, context: Context = {}, limit = 30): Result[] {
-    const { taken = new Set(), program = new Set(), subject, filters = {} } = context;
-    const interests = query.split(/[,;\n]+/).map(tokenize).filter((t) => t.length);
-    const allowed = this.courses.map((c) => passes(c, filters, taken));
-
-    // Typing a course code goes straight to it.
-    const wanted = query.toUpperCase().replace(/[^A-Z0-9]/g, '');
-    const isCode = /^[A-Z]+\d{3}[A-Z]*$/.test(wanted);
-
-    const total = new Float64Array(this.courses.length);
-    const parts = interests.map((words) => {
+  /** For each interest, how well every course matches it. */
+  private scoreInterests(interests: string[][]): number[][] {
+    return interests.map((words) => {
       const stems = [...new Set(words.map(stem))];
       const vector = this.vectors?.embed(words) ?? null;
       const lex = this.docs.map((d) => this.lexical(d, stems));
@@ -209,15 +214,36 @@ export class CourseSearch {
         return vector ? 0.5 * (l / best) + 0.5 * meaning : l / best;
       });
     });
+  }
+
+  /** How well each course fits a set of interests. Above CLEAR_MATCH is worth telling the student about. */
+  interestScores(query: string): Map<string, number> {
+    const interests = splitInterests(query);
+    const parts = this.scoreInterests(interests);
+    return new Map(this.courses.map((c, i) => {
+      return [c.code, parts.length ? combine(parts, i) * (GENERIC.test(c.title) ? 0.4 : 1) : 0];
+    }));
+  }
+
+  /** Each comma-separated interest is scored on its own, so mixing interests works. */
+  search(query: string, context: Context = {}, limit = 30): Result[] {
+    const { taken = new Set(), program = new Set(), subjects, filters = {} } = context;
+    const interests = splitInterests(query);
+    const allowed = this.courses.map((c) => passes(c, filters, taken));
+
+    // Typing a course code goes straight to it.
+    const wanted = query.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const isCode = /^[A-Z]+\d{3}[A-Z]*$/.test(wanted);
+
+    const total = new Float64Array(this.courses.length);
+    const parts = this.scoreInterests(interests);
 
     this.courses.forEach((c, i) => {
       if (!allowed[i]) return;
-      // Best interest dominates; matching several at once earns a bonus.
-      const scores = parts.map((p) => p[i]).sort((a, b) => b - a);
-      let score = scores.length ? scores[0] + 0.35 * scores.slice(1).reduce((a, b) => a + b, 0) : 0.2;
+      let score = parts.length ? combine(parts, i) : 0.2;
       if (isCode && c.code.replace(/[^A-Z0-9]/g, '').startsWith(wanted)) score += 10;
       if (program.has(c.code)) score += interests.length ? 0.12 : 0.5;
-      if (subject && subjectOf(c.code) === subject && score > 0.3) score += 0.12;
+      if (subjects?.has(subjectOf(c.code)) && score > 0.3) score += 0.12;
       if (GENERIC.test(c.title)) score *= 0.4;
       if (checkPrereqs(c, taken).kind === 'missing' && taken.size) score *= 0.93;
       total[i] = score;

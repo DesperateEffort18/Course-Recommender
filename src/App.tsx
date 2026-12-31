@@ -1,17 +1,17 @@
-import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { CourseCard } from './components/CourseCard';
-import { CoursePicker } from './components/CoursePicker';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ExploreView } from './components/ExploreView';
 import { PlanView } from './components/PlanView';
-import { ProgramView } from './components/ProgramView';
-import { decodePlan, encodePlan, nextSemesters, type Semester } from './lib/plan';
+import { ProfileView, type Goals } from './components/ProfileView';
+import { RequirementsView } from './components/RequirementsView';
+import { explainPlan, programName } from './lib/explain';
+import { bySemester, decodePlan, encodePlan, nextSemesters, readChoices, semestersBetween, type Semester } from './lib/plan';
+import { buildPlan, candidates } from './lib/planner';
+import { isOpen, matchAll, matchGenEd, type Row } from './lib/requirements';
 import { CourseSearch, Vectors, type Filters } from './lib/search';
-import type { CatalogData, Program } from './lib/types';
+import type { CatalogData, Choice, Program } from './lib/types';
 import { useStored } from './lib/useStored';
 
-type Tab = 'find' | 'program' | 'plan';
-const LEVELS = [100, 200, 300, 400, 500];
-const STARTERS = ['Climate change', 'Starting a business', 'How the brain works', 'Video games', 'Criminal justice', 'Creative writing'];
-const PAGE = 20;
+type Tab = 'profile' | 'requirements' | 'plan' | 'explore';
 
 async function load<T>(name: string): Promise<T> {
   const response = await fetch(`./data/${name}.json`);
@@ -19,29 +19,36 @@ async function load<T>(name: string): Promise<T> {
   return response.json();
 }
 
+const upcoming = nextSemesters(new Date(), 8);
+
 export function App() {
   const [data, setData] = useState<CatalogData | null>(null);
-  const [programs, setPrograms] = useState<Program[]>([]);
+  const [programList, setProgramList] = useState<Program[]>([]);
   const [failed, setFailed] = useState(false);
   const [vectorsReady, setVectorsReady] = useState(false);
 
-  const [tab, setTab] = useState<Tab>('find');
-  const [query, setQuery] = useStored('query', '');
-  const [programId, setProgramId] = useStored('program', '');
+  const [tab, setTab] = useState<Tab>('profile');
+  const [choices, setChoices] = useStored<Choice[]>('programs', []);
   const [taken, setTaken] = useStored<string[]>('taken', []);
-  const [plan, setPlan] = useStored<Semester[]>('plan', nextSemesters(new Date(), 4).map((name) => ({ name, courses: [] })));
+  const [goals, setGoals] = useStored<Goals>('goals', { interests: [], start: upcoming[0], finish: upcoming[7], maxCredits: 17 });
+  const [plan, setPlan] = useStored<Semester[]>('plan', []);
+  /** Courses the planner added, which a rebuild may replace. Everything else in the plan is the student's own. */
+  const [suggested, setSuggested] = useStored<string[]>('suggested', []);
+  const [removed, setRemoved] = useStored<string[]>('removed', []);
+  const [report, setReport] = useStored<{ leftOver: string[]; unfilled: string[] } | null>('report', null);
+  const [query, setQuery] = useStored('query', '');
   const [filters, setFilters] = useState<Filters>({});
-  const [shown, setShown] = useState(PAGE);
   const [shared, setShared] = useState<NonNullable<ReturnType<typeof decodePlan>> | null>(null);
 
   const search = useMemo(() => (data ? new CourseSearch(data.courses, data.subjects) : null), [data]);
   const byCode = useMemo(() => new Map(data?.courses.map((c) => [c.code, c])), [data]);
+  const programs = useMemo(() => new Map(programList.map((p) => [p.id, p])), [programList]);
 
   useEffect(() => {
     Promise.all([load<CatalogData>('courses'), load<Program[]>('programs')])
       .then(([courses, list]) => {
         setData(courses);
-        setPrograms(list);
+        setProgramList(list);
       })
       .catch(() => setFailed(true));
   }, []);
@@ -57,83 +64,120 @@ export function App() {
       .catch(() => undefined);
   }, [search]);
 
-  const readHash = useRef(false);
+  const opened = useRef(false);
   useEffect(() => {
-    if (!data || readHash.current) return;
-    readHash.current = true;
+    if (!data || opened.current) return;
+    opened.current = true;
     const match = location.hash.match(/^#plan=(.+)$/);
-    if (match) setShared(decodePlan(match[1], byCode));
-  }, [data, byCode]);
+    if (match) setShared(decodePlan(match[1], byCode, programs));
+    // The first version saved a single program under another key.
+    let old: unknown = null;
+    try {
+      old = JSON.parse(localStorage.getItem('program') ?? 'null');
+      localStorage.removeItem('program');
+    } catch { /* storage is blocked */ }
+    setChoices((saved) => readChoices(saved.length ? saved : old, programs));
+    // Drop anything a catalog update removed, and semesters that have passed.
+    setTaken((list) => list.filter((c) => byCode.has(c)));
+    setPlan((list) => list.map((s) => ({ ...s, courses: s.courses.filter((c) => byCode.has(c)) })));
+    setGoals((g) => {
+      const start = bySemester(g.start, upcoming[0]) < 0 ? upcoming[0] : g.start;
+      return { ...g, start, finish: bySemester(g.finish, start) < 0 ? start : g.finish };
+    });
+  }, [data, byCode, programs, setChoices, setTaken, setPlan, setGoals]);
 
-  const program = programs.find((p) => p.id === programId);
   const takenSet = useMemo(() => new Set(taken), [taken]);
   const planned = useMemo(() => new Map(plan.flatMap((s) => s.courses.map((c) => [c, s.name] as const))), [plan]);
+  const { statuses, genEd } = useMemo(() => {
+    const codes = [...new Set([...taken, ...planned.keys()])];
+    const matched = matchAll(choices, programs, codes, byCode);
+    return { statuses: matched, genEd: matchGenEd(codes, byCode, matched) };
+  }, [choices, programs, taken, planned, byCode]);
 
-  const deferredQuery = useDeferredValue(query);
-  const results = useMemo(() => {
-    if (!search) return [];
-    return search.search(deferredQuery, { taken: takenSet, program: new Set(program?.courses), subject: program?.subject, filters }, 200);
-    // vectorsReady re-ranks once the vectors arrive
-  }, [search, deferredQuery, takenSet, program, filters, vectorsReady]);
-  useEffect(() => setShown(PAGE), [deferredQuery, filters, programId]);
+  const listedIn = useMemo(() => {
+    const map = new Map<string, string[]>();
+    for (const s of statuses)
+      for (const r of s.rows)
+        if ('need' in r.rule) for (const c of r.rule.of ?? []) {
+          const names = map.get(c) ?? [];
+          if (!names.includes(programName(s.program))) map.set(c, [...names, programName(s.program)]);
+        }
+    return map;
+  }, [statuses]);
+  const subjects = useMemo(() => new Set(statuses.flatMap((s) => s.program.subject ?? [])), [statuses]);
+
+  // vectorsReady re-scores once the vectors arrive.
+  const interest = useMemo(() => search?.interestScores(goals.interests.join(',')) ?? new Map<string, number>(), [search, goals.interests, vectorsReady]);
+  const eachInterest = useMemo(
+    () => new Map(goals.interests.map((i) => [i, search?.interestScores(i) ?? new Map<string, number>()])),
+    [search, goals.interests, vectorsReady],
+  );
+  const reasons = useMemo(
+    () => explainPlan([...planned.keys()], taken, statuses, genEd, eachInterest, byCode),
+    [planned, taken, statuses, genEd, eachInterest, byCode],
+  );
 
   const setCourse = useCallback((code: string, semester: string) => {
-    setPlan((old) =>
-      old.map((s) => {
+    setPlan((old) => {
+      const list = old.some((s) => s.name === semester) || !semester ? old : [...old, { name: semester, courses: [] }].sort((a, b) => bySemester(a.name, b.name));
+      return list.map((s) => {
         const rest = s.courses.filter((c) => c !== code);
         return { ...s, courses: s.name === semester ? [...rest, code] : rest };
-      }),
-    );
-  }, [setPlan]);
+      });
+    });
+    // Once the student moves or removes a course, it's their decision.
+    setSuggested((old) => old.filter((c) => c !== code));
+    setRemoved((old) => [...old.filter((c) => c !== code), ...(semester ? [] : [code])]);
+  }, [setPlan, setSuggested, setRemoved]);
 
   const toggleTaken = useCallback((code: string) => {
     setTaken((old) => (old.includes(code) ? old.filter((c) => c !== code) : [...old, code]));
-    setCourse(code, '');
-  }, [setTaken, setCourse]);
+    setPlan((old) => old.map((s) => ({ ...s, courses: s.courses.filter((c) => c !== code) })));
+    setSuggested((old) => old.filter((c) => c !== code));
+  }, [setTaken, setPlan, setSuggested]);
 
-  const patch = (change: Partial<Filters>) => setFilters((old) => ({ ...old, ...change }));
-  const flip = <T,>(list: T[] = [], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item]);
+  const swap = (from: string, to: string) => {
+    setPlan((old) => old.map((s) => ({ ...s, courses: s.courses.map((c) => (c === from ? to : c)) })));
+    setSuggested((old) => old.filter((c) => c !== from));
+    setRemoved((old) => [...old.filter((c) => c !== from && c !== to), from]);
+  };
 
   if (failed)
     return <main className="empty"><h1>The course list didn't load</h1><p>Check your connection and reload the page.</p></main>;
-  if (!data) return <main className="empty" aria-busy="true"><p>Loading courses…</p></main>;
+  if (!data || !search) return <main className="empty" aria-busy="true"><p>Loading courses…</p></main>;
 
-  const terms = [...new Set(data.courses.flatMap((c) => c.offered ?? []))]
-    .filter((t) => data.courses.filter((c) => c.offered?.includes(t)).length > 150);
-  const browsing = !deferredQuery.trim();
-  const active = Object.values(filters).some((v) => (Array.isArray(v) ? v.length : v));
-  const kinds = ['Major', 'Minor', 'Associate'] as const;
+  const build = () => {
+    const auto = new Set(suggested);
+    const own = plan.map((s) => ({ ...s, courses: s.courses.filter((c) => !auto.has(c)) }));
+    const names = [...new Set([...semestersBetween(goals.start, goals.finish), ...own.filter((s) => s.courses.length).map((s) => s.name)])].sort(bySemester);
+    const semesters = names.map((name) => own.find((s) => s.name === name) ?? { name, courses: [] });
+    const kept = new Set(semesters.flatMap((s) => s.courses));
+    const result = buildPlan({
+      courses: data.courses, programs, choices, taken, semesters, maxCredits: goals.maxCredits, interest, avoid: new Set(removed),
+    });
+    setPlan(result.semesters);
+    setSuggested(result.semesters.flatMap((s) => s.courses).filter((c) => !kept.has(c)));
+    setReport({
+      leftOver: result.leftOver,
+      unfilled: result.unfilled.map((r) => `${r.label} (${programs.has(r.programId) ? programName(programs.get(r.programId)!) : 'Gen Ed'})`),
+    });
+    setTab('plan');
+    window.scrollTo(0, 0);
+  };
+
+  const semesterNames = plan.length ? plan.map((s) => s.name) : semestersBetween(goals.start, goals.finish);
+  const summary = choices.map((c) => programs.get(c.id)).filter((p): p is Program => !!p).map(programName).join(', ');
 
   return (
     <>
       <header className="top">
         <div className="wrap">
-          <p className="brand">Course Recommender <span>for UMass Amherst</span></p>
-          <h1><label htmlFor="q">What do you want to learn about?</label></h1>
-          <form role="search" onSubmit={(e) => { e.preventDefault(); setTab('find'); }}>
-            <input
-              id="q"
-              type="search"
-              value={query}
-              placeholder="Try “disease outbreaks” or “music, psychology”"
-              onChange={(e) => { setQuery(e.target.value); setTab('find'); }}
-            />
-            <div className="program-pick">
-              <label htmlFor="program">Your program</label>
-              <select id="program" value={programId} onChange={(e) => setProgramId(e.target.value)}>
-                <option value="">Any or undecided</option>
-                {kinds.map((kind) => (
-                  <optgroup key={kind} label={{ Major: 'Majors', Minor: 'Minors', Associate: 'Associate degrees' }[kind]}>
-                    {programs.filter((p) => p.kind === kind).map((p) => (
-                      <option key={p.id} value={p.id}>{p.name}{kind === 'Minor' ? ' (minor)' : kind === 'Associate' ? ' (associate)' : ''}</option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
-            </div>
-          </form>
+          <h1>Course Recommender <span>for UMass Amherst</span></h1>
+          <p className="studying">{summary || 'Pick your majors and minors, see what they require, and get a plan that fits you.'}</p>
           <nav aria-label="Views">
-            {([['find', 'Find courses'], ['program', 'Requirements'], ['plan', `Plan${planned.size ? ` (${planned.size})` : ''}`]] as const).map(([id, label]) => (
+            {([
+              ['profile', 'My profile'], ['requirements', 'Requirements'], ['plan', 'My plan'], ['explore', 'Explore'],
+            ] as const).map(([id, label]) => (
               <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>{label}</button>
             ))}
           </nav>
@@ -142,9 +186,10 @@ export function App() {
 
       {shared && (
         <div className="wrap banner" role="status">
-          <p>This link contains a shared plan with {shared.plan.reduce((n, s) => n + s.courses.length, 0)} courses. Opening it replaces the plan saved in this browser.</p>
+          <p>This link contains a shared plan with {shared.plan.reduce((n, s) => n + s.courses.length, 0)} courses. Opening it replaces the plan and programs saved in this browser.</p>
           <button className="primary" onClick={() => {
-            setPlan(shared.plan); setTaken(shared.taken); setProgramId(shared.program); setTab('plan');
+            setPlan(shared.plan); setTaken(shared.taken); setChoices(shared.choices);
+            setSuggested([]); setRemoved([]); setReport(null); setTab('plan');
             setShared(null); history.replaceState(null, '', location.pathname);
           }}>Open shared plan</button>
           <button className="quiet" onClick={() => { setShared(null); history.replaceState(null, '', location.pathname); }}>Keep mine</button>
@@ -152,97 +197,44 @@ export function App() {
       )}
 
       <main className="wrap">
-        {tab === 'find' && (
-          <div className="find">
-            <aside aria-label="Filters">
-              <section>
-                <CoursePicker label="Courses you've taken" placeholder="e.g. MATH 131" courses={data.courses} exclude={takenSet} onPick={toggleTaken} />
-                {taken.length > 0 && (
-                  <ul className="chips">
-                    {taken.map((c) => <li key={c}><button onClick={() => toggleTaken(c)} aria-label={`Remove ${c}`}>{c} ×</button></li>)}
-                  </ul>
-                )}
-              </section>
-              <details open={typeof window !== 'undefined' && window.innerWidth > 820}>
-                <summary>Filters</summary>
-                <label className="field">Subject
-                  <select value={filters.subject ?? ''} onChange={(e) => patch({ subject: e.target.value || undefined })}>
-                    <option value="">All {Object.keys(data.subjects).length} subjects</option>
-                    {Object.entries(data.subjects).sort((a, b) => a[1].localeCompare(b[1])).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
-                  </select>
-                </label>
-                <label className="field">When
-                  <select value={filters.term ?? ''} onChange={(e) => patch({ term: e.target.value || undefined })}>
-                    <option value="">Any semester</option>
-                    <option value="Fall">Usually fall</option>
-                    <option value="Spring">Usually spring</option>
-                    {terms.map((t) => <option key={t} value={t}>Listed for {t}</option>)}
-                  </select>
-                </label>
-                <label className="field">Credits
-                  <select value={filters.credits ?? ''} onChange={(e) => patch({ credits: Number(e.target.value) || undefined })}>
-                    <option value="">Any</option>
-                    {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n}</option>)}
-                  </select>
-                </label>
-                <fieldset>
-                  <legend>Level</legend>
-                  <div className="toggles">
-                    {LEVELS.map((l) => <button key={l} aria-pressed={!!filters.levels?.includes(l)} onClick={() => patch({ levels: flip(filters.levels, l) })}>{l}</button>)}
-                  </div>
-                </fieldset>
-                <fieldset>
-                  <legend>Gen Ed</legend>
-                  <div className="toggles">
-                    {Object.entries(data.genEd).map(([g, name]) => (
-                      <button key={g} title={name} aria-label={`${g}, ${name}`} aria-pressed={!!filters.genEd?.includes(g)} onClick={() => patch({ genEd: flip(filters.genEd, g) })}>{g}</button>
-                    ))}
-                  </div>
-                </fieldset>
-                <label className="check">
-                  <input type="checkbox" checked={!!filters.readyOnly} onChange={(e) => patch({ readyOnly: e.target.checked })} />
-                  Hide courses whose listed prerequisites I haven't taken
-                </label>
-                {active && <button className="link" onClick={() => setFilters({})}>Clear filters</button>}
-              </details>
-            </aside>
-
-            <section className="results" aria-label="Courses">
-              {browsing && (
-                <div className="starters">
-                  {STARTERS.map((s) => <button key={s} onClick={() => setQuery(s)}>{s}</button>)}
-                </div>
-              )}
-              <p className="count" role="status">
-                {browsing
-                  ? program ? `Starting with courses named in the ${program.name} requirements` : `Browsing ${data.courses.length.toLocaleString()} courses. Describe an interest to get recommendations.`
-                  : results.length ? `Best matches for “${deferredQuery.trim()}”` : 'No courses match'}
-              </p>
-              {!results.length && (
-                <p className="muted">{active ? 'Try clearing a filter.' : 'Try a broader word, or a course code such as ECON 103.'}</p>
-              )}
-              <ul className="courses">
-                {results.slice(0, shown).map((r) => (
-                  <CourseCard
-                    key={r.course.code} course={r.course} result={r} programName={program?.name} genEdNames={data.genEd}
-                    taken={takenSet} semesters={plan.map((s) => s.name)} plannedIn={planned.get(r.course.code)}
-                    onPlan={setCourse} onTaken={toggleTaken}
-                  />
-                ))}
-              </ul>
-              {shown < results.length && <button className="quiet more" onClick={() => setShown(shown + PAGE)}>Show more</button>}
-            </section>
-          </div>
+        {tab === 'profile' && (
+          <ProfileView
+            programs={programList} choices={choices} onChoices={setChoices} courses={data.courses} byCode={byCode}
+            taken={taken} onToggleTaken={toggleTaken} onAddTaken={(codes) => codes.filter((c) => !takenSet.has(c)).forEach(toggleTaken)}
+            goals={goals} onGoals={setGoals} hasPlan={planned.size > 0} onBuild={build}
+          />
         )}
-        {tab === 'program' && <ProgramView program={program} byCode={byCode} taken={takenSet} planned={planned} onToggleTaken={toggleTaken} />}
+        {tab === 'requirements' && (
+          <RequirementsView
+            statuses={statuses} genEd={genEd} byCode={byCode} taken={takenSet} planned={planned} onToggleTaken={toggleTaken}
+            onFind={(row) => { setFilters({ requirement: row }); setQuery(''); setTab('explore'); window.scrollTo(0, 0); }}
+            onProfile={() => setTab('profile')}
+          />
+        )}
         {tab === 'plan' && (
           <PlanView
-            plan={plan} taken={taken} courses={data.courses} byCode={byCode} genEdNames={data.genEd} onPlan={setCourse}
-            onAddSemester={() => setPlan((old) => {
-              const [season, year] = (old.at(-1)?.name ?? 'Spring 2027').split(' ');
-              return [...old, { name: season === 'Fall' ? `Spring ${+year + 1}` : `Fall ${year}`, courses: [] }];
-            })}
-            shareUrl={() => `${location.origin}${location.pathname}#plan=${encodePlan(plan, taken, programId)}`}
+            plan={plan} taken={taken} courses={data.courses} byCode={byCode} statuses={statuses} genEd={genEd} reasons={reasons}
+            report={report} removed={removed.length} canBuild={choices.length > 0} onBuild={build} onProfile={() => setTab('profile')}
+            onAllowRemoved={() => setRemoved([])} onPlan={setCourse} onTaken={toggleTaken} onSwap={swap}
+            options={(row: Row, code) => {
+              const others = [...takenSet, ...planned.keys()].filter((c) => c !== code);
+              const open = [...statuses.flatMap((s) => s.rows), ...genEd].filter((r) => isOpen(r) || r.key === row.key);
+              return candidates(row, data.courses, byCode, new Set(others), interest, open, subjects).filter((c) => c.code !== code);
+            }}
+            onAddSemester={() => {
+              const [season, year] = (plan.at(-1)?.name ?? goals.start).split(' ');
+              const name = season === 'Fall' ? `Spring ${+year + 1}` : `Fall ${year}`;
+              setPlan([...plan, { name, courses: [] }]);
+              if (bySemester(name, goals.finish) > 0) setGoals({ ...goals, finish: name });
+            }}
+            onClear={() => { if (window.confirm('Remove every course from your plan?')) { setPlan([]); setSuggested([]); setRemoved([]); setReport(null); } }}
+            shareUrl={() => `${location.origin}${location.pathname}#plan=${encodePlan(plan, taken, choices)}`}
+          />
+        )}
+        {tab === 'explore' && (
+          <ExploreView
+            data={data} search={search} vectorsReady={vectorsReady} query={query} setQuery={setQuery} filters={filters} setFilters={setFilters}
+            taken={takenSet} listedIn={listedIn} subjects={subjects} semesters={semesterNames} planned={planned} onPlan={setCourse} onTaken={toggleTaken}
           />
         )}
       </main>
@@ -251,7 +243,8 @@ export function App() {
         <p>
           Student project, not affiliated with UMass Amherst. Courses and requirements come from the{' '}
           <a href="https://catalog.umass.edu/undergradguide/2026-2027/default.html">{data.edition} Guide to Undergraduate Programs</a>,
-          CICS course pages and the registrar's Gen Ed list, collected {data.built}. Check SPIRE and your advisor before registering.
+          CICS course pages and the registrar's Gen Ed list, collected {data.built}. Your choices are saved only in this browser.
+          Check SPIRE and your advisor before registering.
         </p>
       </footer>
     </>
