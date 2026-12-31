@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { checkPlan, creditRange, decodePlan, encodePlan, findCodes, nextSemesters, readChoices, semestersBetween } from '../src/lib/plan';
+import { checkPlan, creditRange, decodePlan, encodePlan, nextSemesters, readChoices, semestersBetween } from '../src/lib/plan';
 import { checkPrereqs } from '../src/lib/prereq';
 import { CourseSearch, stem, tokenize, Vectors } from '../src/lib/search';
 import type { CatalogData, Course, PageLine, Program } from '../src/lib/types';
@@ -149,6 +149,4 @@ describe('plan', () => {
   });
   it('lists the semesters between two dates', () =>
     expect(semestersBetween('Spring 2027', 'Spring 2028')).toEqual(['Spring 2027', 'Fall 2027', 'Spring 2028']));
-  it('finds course codes in a pasted transcript', () =>
-    expect(findCodes('Fall 2025 ECON 103 Intro A-\ncics110 B+  E&C-ENG 361; MATH-131 FAKE 101', byCode)).toEqual(['ECON 103', 'CICS 110', 'E&C-ENG 361', 'MATH 131']));
 });

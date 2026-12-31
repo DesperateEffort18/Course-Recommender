@@ -13,7 +13,8 @@ It covers 98 majors, 62 minors and 5 associate programs, and 3,941 undergraduate
 - **A recommended plan.** Fills each requirement, picks electives and Gen Eds that match your interests, prefers courses that count twice, and orders everything by prerequisites, season and level.
 - **Yours to change.** Every course says why it's there and can be swapped, moved or removed. Rebuilding keeps the courses you placed and avoids the ones you removed.
 - **Search by meaning.** "Hotels and restaurants" finds *Lodging Operations Management*. Separate interests with commas to mix them.
-- **Paste your courses** from SPIRE, and share a plan by link.
+- **Transcript upload.** Reads a SPIRE transcript PDF, works out which courses were passed, in progress or dropped, and lets the student check the list before adding it. The file is read in the browser and never uploaded.
+- **Share a plan** by link.
 
 ## Does the search work?
 
@@ -48,6 +49,7 @@ can run on the student's device for free. The tradeoff is that they know words, 
 
 - The check confirms that course codes are on the official page. It can't confirm that I read "choose two" correctly, so the app shows the official wording next to each program.
 - A few programs are on UMass's list without published requirements (such as Linguistics and Chinese). They can be picked, and the app says what's missing.
+- The transcript reader was tested on an invented sample and on pasted text. Real layouts can differ, which is why nothing is added until the student confirms it.
 - Rules that a course list can't express, such as grade minimums and approved outside fields, appear as notes to check with an advisor.
 - The order of common sequences such as calculus and chemistry is partly my own list, because most departments don't publish prerequisites.
 - The guide has no descriptions or prerequisites for most departments. Descriptions cover 142 courses, mostly computing and Afro-American Studies. The app says so rather than implying there are none.

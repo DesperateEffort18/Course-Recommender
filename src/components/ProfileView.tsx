@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { findCodes, nextSemesters, semestersBetween } from '../lib/plan';
+import { nextSemesters, semestersBetween } from '../lib/plan';
 import type { Choice, Course, Program } from '../lib/types';
 import { CoursePicker } from './CoursePicker';
 import { ProgramPicker } from './ProgramPicker';
+import { TranscriptImport } from './TranscriptImport';
 
 export interface Goals {
   interests: string[];
@@ -34,8 +35,6 @@ interface Props {
 
 export function ProfileView(props: Props) {
   const { programs, choices, onChoices, courses, byCode, taken, onToggleTaken, onAddTaken, goals, onGoals, hasPlan, onBuild } = props;
-  const [pasted, setPasted] = useState('');
-  const [found, setFound] = useState('');
   const [own, setOwn] = useState('');
   const starts = [...new Set([...nextSemesters(new Date(), 3), goals.start])];
   const finishes = semestersBetween(goals.start, `Spring ${Number(goals.start.split(' ')[1]) + 6}`);
@@ -68,22 +67,7 @@ export function ProfileView(props: Props) {
         <h2>Courses you've taken</h2>
         <div className="pair">
           <CoursePicker label="Add a course" placeholder="Code or title, such as MATH 131" courses={courses} exclude={new Set(taken)} onPick={onToggleTaken} />
-          <div>
-            <label htmlFor="paste">Or paste a list from SPIRE</label>
-            <textarea id="paste" rows={2} value={pasted} placeholder="ECON 103, CICS 110, ENGLWRIT 112" onChange={(e) => setPasted(e.target.value)} />
-            <button
-              className="quiet" disabled={!pasted.trim()}
-              onClick={() => {
-                const codes = findCodes(pasted, byCode);
-                onAddTaken(codes);
-                setFound(codes.length ? `Added ${codes.join(', ')}` : 'No course codes found. They look like ECON 103.');
-                if (codes.length) setPasted('');
-              }}
-            >
-              Add these courses
-            </button>
-            <p className="hint" role="status">{found}</p>
-          </div>
+          <TranscriptImport byCode={byCode} taken={taken} hasPlan={hasPlan} onAdd={onAddTaken} />
         </div>
         {taken.length > 0 && (
           <ul className="chips" aria-label="Courses taken">

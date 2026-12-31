@@ -114,16 +114,3 @@ export function decodePlan(text: string, known: Map<string, Course>, programs: M
     return null;
   }
 }
-
-/** Find course codes in pasted text, such as a transcript. Spacing and case don't matter. */
-export function findCodes(text: string, known: Map<string, Course>): string[] {
-  const squash = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, '');
-  const bySquashed = new Map([...known.keys()].map((c) => [squash(c), c]));
-  const found = new Set<string>();
-  for (const m of text.matchAll(/([A-Za-z][A-Za-z&-]*(?:[ -][A-Za-z&]+)?)[ \t-]*(\d{3}[A-Za-z]{0,3})\b/g)) {
-    const words = m[1].split(/ /);
-    const code = [m[1], words.at(-1)!].map((subject) => bySquashed.get(squash(subject + m[2]))).find(Boolean);
-    if (code) found.add(code);
-  }
-  return [...found];
-}
