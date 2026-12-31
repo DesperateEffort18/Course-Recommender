@@ -1,6 +1,7 @@
 import { useId, useMemo, useState } from 'react';
 import { bySchool, findPrograms, searchTip } from '../lib/programs';
 import type { Choice, Program } from '../lib/types';
+import { CloseButton, cn } from './ui';
 
 interface Props {
   label: string;
@@ -35,11 +36,12 @@ export function ProgramPicker({ label, hint, placeholder, programs, choices, onC
 
   return (
     <div className="program-picker">
-      <div className="picker">
-        <label htmlFor={id}>{label}</label>
+      <div className="relative">
+        <label htmlFor={id} className="mb-1.5 block text-[13px] font-medium">{label}</label>
         {hint && <p className="hint" id={`${id}-hint`}>{hint}</p>}
         <input
           id={id}
+          className="field"
           role="combobox"
           aria-expanded={open && options.length > 0}
           aria-controls={`${id}-list`}
@@ -67,12 +69,12 @@ export function ProgramPicker({ label, hint, placeholder, programs, choices, onC
             e.preventDefault();
           }}
         />
-        {open && tip && <p className="tip">{tip}</p>}
+        {open && tip && <p className="mt-1.5 text-[12.5px] text-soft">{tip}</p>}
         {open && options.length > 0 && (
-          <div id={`${id}-list`} role="listbox" aria-label={label} className="tall">
+          <div id={`${id}-list`} role="listbox" aria-label={label} className="absolute inset-x-0 z-30 mt-1 overflow-y-auto rounded-xl border border-line bg-surface p-1 shadow-xl max-h-80">
             {groups.map(([school, list]) => (
               <div key={school} role="group" aria-label={school || undefined}>
-                {school && <p className="school" aria-hidden="true">{school}</p>}
+                {school && <p className="sticky -top-1 bg-surface px-2.5 pt-2.5 pb-1 text-[11.5px] font-semibold text-faint" aria-hidden="true">{school}</p>}
                 {list.map((p) => {
                   const i = options.indexOf(p);
                   return (
@@ -81,6 +83,7 @@ export function ProgramPicker({ label, hint, placeholder, programs, choices, onC
                       id={`${id}-${i}`}
                       role="option"
                       aria-selected={i === active}
+                      className={cn('rounded-lg px-2.5 py-1.5 text-[13px]', i === active && 'bg-tint text-accent-ink')}
                       onMouseDown={(e) => { e.preventDefault(); add(p); }}
                       onMouseMove={() => setActive(i)}
                     >
@@ -92,17 +95,18 @@ export function ProgramPicker({ label, hint, placeholder, programs, choices, onC
             ))}
           </div>
         )}
-        {open && !options.length && <p className="no-match">Nothing matches “{text}”. Clear the box to see the full list.</p>}
+        {open && !options.length && <p className="mt-1.5 text-[13px] text-soft">Nothing matches “{text}”. Clear the box to see the full list.</p>}
       </div>
       {picked.length > 0 && (
-        <ul className="picked">
+        <ul className="picked mt-2.5 grid gap-1.5">
           {picked.map((c) => {
             const p = programs.find((x) => x.id === c.id)!;
             return (
-              <li key={c.id}>
-                <span>{p.name}{p.kind === 'Associate' && ' (associate)'}</span>
+              <li key={c.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-line bg-surface py-1 pr-1 pl-3 text-[13px] font-medium">
+                <span className="mr-auto">{p.name}{p.kind === 'Associate' && ' (associate)'}</span>
                 {p.options && (
                   <select
+                    className="h-8 max-w-full rounded-md border border-line bg-surface px-2 text-[12.5px] font-normal"
                     aria-label={`Degree or concentration for ${p.name}`}
                     value={c.option}
                     onChange={(e) => onChange(choices.map((x) => (x.id === c.id ? { ...x, option: Number(e.target.value) } : x)))}
@@ -110,7 +114,7 @@ export function ProgramPicker({ label, hint, placeholder, programs, choices, onC
                     {p.options.map((o, i) => <option key={o} value={i}>{o}</option>)}
                   </select>
                 )}
-                <button className="x" aria-label={`Remove ${p.name}`} onClick={() => onChange(choices.filter((x) => x.id !== c.id))}>×</button>
+                <CloseButton label={`Remove ${p.name}`} onClick={() => onChange(choices.filter((x) => x.id !== c.id))} />
               </li>
             );
           })}

@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react';
+import { Download, FolderOpen } from 'lucide-react';
 import { browserRemembers, type Saved } from '../lib/saveFile';
+import { Button } from './ui';
 
 interface Props {
   isEmpty: boolean;
@@ -43,25 +45,24 @@ export function SaveWork({ isEmpty, onSave, onRead, onOpen }: Props) {
   };
 
   return (
-    <section className="save">
-      <h2>Your saved work</h2>
-      <p className="hint">
+    <div className="save">
+      <p className="mb-3 text-soft">
         {remembers
           ? 'This browser remembers your choices when you close the page. Save a file to keep a copy, or to move to another computer or browser.'
           : 'This browser is blocking saved data, so your choices will be gone when you close the page. Save a file to keep them.'}
       </p>
-      <div className="row">
-        <button className="quiet" disabled={isEmpty} onClick={() => setMessage(`Saved as ${onSave()}. Look in your Downloads folder.`)}>Save to a file</button>
-        <button className="quiet" onClick={() => input.current?.click()}>Open a saved file</button>
+      <div className="flex flex-wrap gap-2">
+        <Button icon={<Download size={14} />} disabled={isEmpty} onClick={() => setMessage(`Saved as ${onSave()}. Look in your Downloads folder.`)}>Save to a file</Button>
+        <Button icon={<FolderOpen size={14} />} onClick={() => input.current?.click()}>Open a saved file</Button>
         <input ref={input} type="file" accept=".json,application/json" hidden aria-label="Saved file" onChange={(e) => read(e.target.files?.[0])} />
       </div>
-      <p className="found" role="status">{message}</p>
+      <p className="found mt-2.5 text-[13px] font-medium" role="status">{message}</p>
       {waiting && (
-        <div className="row">
-          <button className="primary" onClick={() => { onOpen(waiting); setWaiting(null); setMessage('Opened your saved file.'); }}>Replace with this file</button>
-          <button className="quiet" onClick={() => { setWaiting(null); setMessage(''); }}>Keep what I have</button>
+        <div className="mt-2.5 flex flex-wrap gap-2">
+          <Button look="primary" onClick={() => { onOpen(waiting); setWaiting(null); setMessage('Opened your saved file.'); }}>Replace with this file</Button>
+          <Button onClick={() => { setWaiting(null); setMessage(''); }}>Keep what I have</Button>
         </div>
       )}
-    </section>
+    </div>
   );
 }

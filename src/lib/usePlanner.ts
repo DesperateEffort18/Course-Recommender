@@ -1,0 +1,219 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { explainPlan, programName } from './explain';
+import { linkCourses } from './graph';
+import { bucketsFor, doubleCounts } from './overlap';
+import { bySemester, checkPlan, decodePlan, encodePlan, moveCourse, nextSemesters, readChoices, semestersBetween, type Semester } from './plan';
+import { buildPlan, candidates } from './planner';
+import { isOpen, matchAll, matchGenEd, type Row } from './requirements';
+import { currentGoals, download, readSave, saveName, writeSave, type Saved } from './saveFile';
+import { Vectors, type CourseSearch } from './search';
+import type { CatalogData, Choice, Goals, Program } from './types';
+import { useStored } from './useStored';
+
+const upcoming = nextSemesters(new Date(), 8);
+const defaultGoals: Goals = { interests: [], start: upcoming[0], finish: upcoming[7], maxCredits: 17 };
+
+export async function load<T>(name: string): Promise<T> {
+  const response = await fetch(`./data/${name}.json`);
+  if (!response.ok) throw new Error(`${name}: ${response.status}`);
+  return response.json();
+}
+
+/** Everything the student chose, what follows from it, and the ways to change it. */
+export function usePlanner(data: CatalogData, programList: Program[], search: CourseSearch) {
+  const [choices, setChoices] = useStored<Choice[]>('programs', []);
+  const [taken, setTaken] = useStored<string[]>('taken', []);
+  const [goals, setGoals] = useStored<Goals>('goals', defaultGoals);
+  const [plan, setPlan] = useStored<Semester[]>('plan', []);
+  /** Courses the planner added, which a rebuild may replace. Everything else in the plan is the student's own. */
+  const [suggested, setSuggested] = useStored<string[]>('suggested', []);
+  const [removed, setRemoved] = useStored<string[]>('removed', []);
+  const [report, setReport] = useStored<{ leftOver: string[]; unfilled: string[] } | null>('report', null);
+  const [shared, setShared] = useState<NonNullable<ReturnType<typeof decodePlan>> | null>(null);
+  const [vectorsReady, setVectorsReady] = useState(!!search.vectors);
+
+  const byCode = useMemo(() => new Map(data.courses.map((c) => [c.code, c])), [data]);
+  const programs = useMemo(() => new Map(programList.map((p) => [p.id, p])), [programList]);
+  const links = useMemo(() => linkCourses(data.courses, byCode), [data, byCode]);
+
+  // Word vectors are the largest file. Keyword search works until they arrive.
+  useEffect(() => {
+    load<ConstructorParameters<typeof Vectors>[0]>('vectors')
+      .then((v) => {
+        search.vectors = new Vectors(v);
+        setVectorsReady(true);
+      })
+      .catch(() => undefined);
+  }, [search]);
+
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current) return;
+    opened.current = true;
+    const match = location.hash.match(/^#plan=(.+)$/);
+    if (match) setShared(decodePlan(match[1], byCode, programs));
+    // The first version saved a single program under another key.
+    let old: unknown = null;
+    try {
+      old = JSON.parse(localStorage.getItem('program') ?? 'null');
+      localStorage.removeItem('program');
+    } catch { /* storage is blocked */ }
+    setChoices((saved) => readChoices(saved.length ? saved : old, programs));
+    // Drop anything a catalog update removed, and semesters that have passed.
+    setTaken((list) => list.filter((c) => byCode.has(c)));
+    setPlan((list) => list.map((s) => ({ ...s, courses: s.courses.filter((c) => byCode.has(c)) })));
+    setGoals((g) => currentGoals(g, upcoming[0]));
+  }, [byCode, programs, setChoices, setTaken, setPlan, setGoals]);
+
+  /** The semesters on the board, which exist before anything is planned. */
+  const board = useMemo(
+    () => (plan.length ? plan : semestersBetween(goals.start, goals.finish).map((name): Semester => ({ name, courses: [] }))),
+    [plan, goals.start, goals.finish],
+  );
+  const takenSet = useMemo(() => new Set(taken), [taken]);
+  const planned = useMemo(() => new Map(plan.flatMap((s) => s.courses.map((c) => [c, s.name] as const))), [plan]);
+  const codes = useMemo(() => [...new Set([...taken, ...planned.keys()])], [taken, planned]);
+  const matched = useMemo(() => {
+    const statuses = matchAll(choices, programs, codes, byCode);
+    return { statuses, genEd: matchGenEd(codes, byCode, statuses) };
+  }, [choices, programs, codes, byCode]);
+  const { statuses, genEd } = matched;
+
+  const listedIn = useMemo(() => {
+    const map = new Map<string, string[]>();
+    for (const s of statuses)
+      for (const r of s.rows)
+        if ('need' in r.rule) for (const c of r.rule.of ?? []) {
+          const names = map.get(c) ?? [];
+          if (!names.includes(programName(s.program))) map.set(c, [...names, programName(s.program)]);
+        }
+    return map;
+  }, [statuses]);
+  const subjects = useMemo(() => new Set(statuses.flatMap((s) => s.program.subject ?? [])), [statuses]);
+
+  // vectorsReady re-scores once the vectors arrive.
+  const interest = useMemo(() => search.interestScores(goals.interests.join(',')), [search, goals.interests, vectorsReady]);
+  const eachInterest = useMemo(() => new Map(goals.interests.map((i) => [i, search.interestScores(i)])), [search, goals.interests, vectorsReady]);
+  const reasons = useMemo(
+    () => explainPlan([...planned.keys()], taken, statuses, genEd, eachInterest, byCode),
+    [planned, taken, statuses, genEd, eachInterest, byCode],
+  );
+  const warnings = useMemo(() => checkPlan(board, taken, byCode, goals.maxCredits), [board, taken, byCode, goals.maxCredits]);
+  const buckets = useCallback(
+    (code: string) => bucketsFor(code, codes, choices, programs, byCode, matched),
+    [codes, choices, programs, byCode, matched],
+  );
+  const doubles = useMemo(() => new Map(codes.map((c) => [c, doubleCounts(buckets(c))])), [codes, buckets]);
+
+  const setTakenCourse = useCallback((code: string, done: boolean) => {
+    setTaken((old) => (done ? (old.includes(code) ? old : [...old, code]) : old.filter((c) => c !== code)));
+  }, [setTaken]);
+
+  /** Put a course in a semester, mark it as taken, or with '' take it out. */
+  const move = useCallback((code: string, to: string) => {
+    const done = to === 'taken';
+    setTakenCourse(code, done);
+    setPlan((old) => {
+      const list = old.length || done || !to ? old : semestersBetween(goals.start, goals.finish).map((name) => ({ name, courses: [] }));
+      const known = done || !to || list.some((s) => s.name === to);
+      return moveCourse(known ? list : [...list, { name: to, courses: [] }].sort((a, b) => bySemester(a.name, b.name)), code, done ? '' : to);
+    });
+    // Once the student moves or removes a course, it's their decision.
+    setSuggested((old) => old.filter((c) => c !== code));
+    setRemoved((old) => [...old.filter((c) => c !== code), ...(to ? [] : [code])]);
+  }, [setTakenCourse, setPlan, setSuggested, setRemoved, goals.start, goals.finish]);
+
+  const toggleTaken = useCallback((code: string) => {
+    if (takenSet.has(code)) setTakenCourse(code, false);
+    else move(code, 'taken');
+  }, [takenSet, setTakenCourse, move]);
+
+  const swap = (from: string, to: string) => {
+    setPlan((old) => old.map((s) => ({ ...s, courses: s.courses.map((c) => (c === from ? to : c)) })));
+    setSuggested((old) => old.filter((c) => c !== from));
+    setRemoved((old) => [...old.filter((c) => c !== from && c !== to), from]);
+  };
+  const swapsFor = (code: string) => {
+    const row = planned.has(code) ? reasons.get(code)?.find((r) => r.row)?.row : undefined;
+    if (!row) return [];
+    const others = codes.filter((c) => c !== code);
+    const open = [...statuses.flatMap((s) => s.rows), ...genEd].filter((r) => isOpen(r) || r.key === row.key);
+    return candidates(row, data.courses, byCode, new Set(others), interest, open, subjects).filter((c) => c.code !== code).slice(0, 5);
+  };
+
+  const build = (from: Saved = { choices, taken, goals, plan, suggested, removed }) => {
+    const auto = new Set(from.suggested);
+    const own = from.plan.map((s) => ({ ...s, courses: s.courses.filter((c) => !auto.has(c)) }));
+    const names = [...new Set([...semestersBetween(from.goals.start, from.goals.finish), ...own.filter((s) => s.courses.length).map((s) => s.name)])].sort(bySemester);
+    const semesters = names.map((name) => own.find((s) => s.name === name) ?? { name, courses: [] });
+    const kept = new Set(semesters.flatMap((s) => s.courses));
+    const result = buildPlan({
+      courses: data.courses, programs, choices: from.choices, taken: from.taken, semesters, maxCredits: from.goals.maxCredits,
+      interest: search.interestScores(from.goals.interests.join(',')), avoid: new Set(from.removed),
+    });
+    setPlan(result.semesters);
+    setSuggested(result.semesters.flatMap((s) => s.courses).filter((c) => !kept.has(c)));
+    setReport({
+      leftOver: result.leftOver,
+      unfilled: result.unfilled.map((r: Row) => `${r.label} (${programs.has(r.programId) ? programName(programs.get(r.programId)!) : 'Gen Ed'})`),
+    });
+  };
+
+  const open = (s: Saved) => {
+    setChoices(s.choices); setTaken(s.taken); setGoals(s.goals); setPlan(s.plan);
+    setSuggested(s.suggested); setRemoved(s.removed); setReport(null);
+  };
+  const startOver = () => open({ choices: [], taken: [], goals: defaultGoals, plan: [], suggested: [], removed: [] });
+
+  /** A made-up student, so there's something to try before entering anything. */
+  const tryExample = () => {
+    const pick = (name: string, kind: string) => programList.filter((p) => p.name === name && p.kind === kind).map((p) => ({ id: p.id, option: 0 }));
+    const example: Saved = {
+      choices: [...pick('Computer Science', 'Major'), ...pick('Mathematics', 'Minor')],
+      taken: ['CICS 110', 'CICS 160', 'MATH 131', 'ENGLWRIT 112', 'ECON 103'].filter((c) => byCode.has(c)),
+      goals: { interests: ['Machine learning', 'Optimization'], start: upcoming[0], finish: upcoming[6], maxCredits: 17 },
+      plan: [], suggested: [], removed: [],
+    };
+    open(example);
+    build(example);
+  };
+
+  const addSemester = () => {
+    const [season, year] = board.at(-1)!.name.split(' ');
+    const name = season === 'Fall' ? `Spring ${+year + 1}` : `Fall ${year}`;
+    setPlan([...board, { name, courses: [] }]);
+    if (bySemester(name, goals.finish) > 0) setGoals({ ...goals, finish: name });
+  };
+  const removeSemester = (name: string) => {
+    const rest = board.filter((s) => s.name !== name || s.courses.length);
+    setPlan(rest);
+    if (goals.finish === name) setGoals({ ...goals, finish: rest.at(-1)!.name });
+  };
+
+  return {
+    data, byCode, programs, programList, links, search, vectorsReady,
+    choices, setChoices, taken, takenSet, goals, setGoals, board, planned, codes, removed, report, shared,
+    matched, statuses, genEd, listedIn, subjects, reasons, warnings, buckets, doubles,
+    move, toggleTaken, swap, swapsFor, build, open, startOver, tryExample, addSemester, removeSemester,
+    addTaken: (list: string[]) => list.filter((c) => !takenSet.has(c)).forEach((c) => move(c, 'taken')),
+    clearPlan: () => { setPlan([]); setSuggested([]); setRemoved([]); setReport(null); },
+    allowRemoved: () => setRemoved([]),
+    isEmpty: !choices.length && !taken.length && !planned.size && !goals.interests.length,
+    openShared: () => {
+      if (!shared) return;
+      setPlan(shared.plan); setTaken(shared.taken); setChoices(shared.choices);
+      setSuggested([]); setRemoved([]); setReport(null);
+      setShared(null); history.replaceState(null, '', location.pathname);
+    },
+    dismissShared: () => { setShared(null); history.replaceState(null, '', location.pathname); },
+    shareUrl: () => `${location.origin}${location.pathname}#plan=${encodePlan(plan, taken, choices)}`,
+    saveToFile: () => {
+      const name = saveName(new Date());
+      download(name, writeSave({ choices, taken, goals, plan, suggested, removed }));
+      return name;
+    },
+    readFile: (text: string) => readSave(text, byCode, programs, defaultGoals),
+  };
+}
+
+export type Planner = ReturnType<typeof usePlanner>;

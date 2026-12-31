@@ -123,6 +123,19 @@ export interface Result {
   /** A title word close in meaning to a query word, when nothing matched directly. */
   related?: { query: string; title: string };
   inProgram: boolean;
+  /** How well the course fits the words typed, before any preference for the student's programs. */
+  match?: Match;
+  /** Listed a little lower because its prerequisites aren't done yet. */
+  early?: boolean;
+}
+
+/** Each part runs from 0 to 1, and the score is their average. */
+export interface Match {
+  score: number;
+  /** BM25 over the title, subject and description. */
+  keyword: number;
+  /** Cosine similarity of word vectors. Missing until they load. */
+  meaning?: number;
 }
 
 const GENERIC =
@@ -154,10 +167,22 @@ export const CLEAR_MATCH = 0.45;
 
 const splitInterests = (query: string) => query.split(/[,;\n]+/).map(tokenize).filter((t) => t.length);
 
+interface InterestScores {
+  total: number[];
+  keyword: number[];
+  meaning?: number[];
+}
+
 /** The best interest dominates; matching several at once earns a bonus. */
-function combine(parts: number[][], i: number): number {
-  const scores = parts.map((p) => p[i]).sort((a, b) => b - a);
+function combine(parts: InterestScores[], i: number): number {
+  const scores = parts.map((p) => p.total[i]).sort((a, b) => b - a);
   return scores[0] + 0.35 * scores.slice(1).reduce((a, b) => a + b, 0);
+}
+
+/** The scores for whichever interest this course fits best. */
+function bestMatch(parts: InterestScores[], i: number): Match | undefined {
+  const best = parts.reduce<InterestScores | undefined>((a, b) => (a && a.total[i] >= b.total[i] ? a : b), undefined);
+  return best && { score: best.total[i], keyword: best.keyword[i], meaning: best.meaning?.[i] };
 }
 
 export class CourseSearch {
@@ -198,7 +223,7 @@ export class CourseSearch {
   }
 
   /** For each interest, how well every course matches it. */
-  private scoreInterests(interests: string[][]): number[][] {
+  private scoreInterests(interests: string[][]): InterestScores[] {
     return interests.map((words) => {
       const stems = [...new Set(words.map(stem))];
       const vector = this.vectors?.embed(words) ?? null;
@@ -209,10 +234,10 @@ export class CourseSearch {
         stems.reduce((sum, t) => sum + (this.idf.get(t) ?? 0) * 1.6, 0),
         1e-9,
       );
-      return lex.map((l, i) => {
-        const meaning = vector ? Math.max(0, this.vectors!.similarity(i, vector)) : 0;
-        return vector ? 0.5 * (l / best) + 0.5 * meaning : l / best;
-      });
+      const keyword = lex.map((l) => l / best);
+      if (!vector) return { total: keyword, keyword };
+      const meaning = keyword.map((_, i) => Math.max(0, this.vectors!.similarity(i, vector)));
+      return { total: keyword.map((k, i) => 0.5 * k + 0.5 * meaning[i]), keyword, meaning };
     });
   }
 
@@ -263,7 +288,8 @@ export class CourseSearch {
       const key = course.title.toLowerCase().replace(/^honors /, '').replace(/[\s:-]*honors$/, '');
       if (interests.length && !isCode && seenTitles.has(key)) continue;
       seenTitles.add(key);
-      results.push({ course, score: total[i], inProgram: program.has(course.code), ...this.explain(i, queryWords) });
+      const early = taken.size > 0 && checkPrereqs(course, taken).kind === 'missing';
+      results.push({ course, score: total[i], early, inProgram: program.has(course.code), match: isCode ? undefined : bestMatch(parts, i), ...this.explain(i, queryWords) });
       if (results.length === limit) break;
     }
     return results;

@@ -4,6 +4,7 @@ import {
   accepts, IN_MAJOR, isOpen, isSpecial, matchAll, matchGenEd, SHARED_POOL, STANDS_IN, type ProgramStatus, type Row,
 } from './requirements';
 import { CLEAR_MATCH } from './search';
+import { usualOrder } from './sequence';
 import { levelOf, numberOf, plain, subjectOf, type Choice, type Course, type Program } from './types';
 
 export interface PlanInput {
@@ -33,19 +34,6 @@ export interface PlanResult {
 
 const DEGREE_CREDITS = 120;
 const SEMESTERS_IN_DEGREE = 8;
-
-/** Order that the guide implies but doesn't state as a prerequisite: [first, then]. */
-const USUAL_ORDER: [string, string][] = [
-  ['MATH 104', 'MATH 127'], ['MATH 104', 'MATH 131'], ['MATH 127', 'MATH 128'], ['MATH 131', 'MATH 132'], ['MATH 132', 'MATH 233'],
-  ['MATH 132', 'MATH 235'], ['MATH 233', 'MATH 331'], ['MATH 132', 'STATISTC 315'], ['PHYSICS 151', 'PHYSICS 152'],
-  ['MATH 131', 'PHYSICS 151'], ['PHYSICS 131', 'PHYSICS 132'], ['PHYSICS 181', 'PHYSICS 182'], ['CHEM 111', 'CHEM 112'],
-  ['CHEM 112', 'CHEM 261'], ['CHEM 112', 'CHEM 250'], ['CHEM 261', 'CHEM 262'], ['CHEM 261', 'CHEM 269'], ['CHEM 262', 'BIOCHEM 320'],
-  ['BIOLOGY 151', 'BIOLOGY 152'], ['BIOLOGY 152', 'BIOLOGY 153'], ['BIOLOGY 152', 'BIOLOGY 285'], ['ECON 103', 'ECON 203'],
-  ['ECON 104', 'ECON 204'], ['MATH 127', 'ECON 203'], ['MATH 131', 'ECON 203'], ['ACCOUNTG 221', 'ACCOUNTG 222'],
-  ['ACCOUNTG 221', 'FINANCE 301'], ['PSYCH 100', 'PSYCH 240'], ['PSYCH 240', 'PSYCH 241'], ['KIN 270', 'KIN 272'],
-];
-const ROMAN = /\s(I|II|III|IV|1|2|3)$/;
-const RANK: Record<string, number> = { I: 1, II: 2, III: 3, IV: 4, 1: 1, 2: 2, 3: 3 };
 
 const isCapstone = (c: Course) => /capstone|senior|integrative experience/i.test(c.title) || /49\dI?|49\d[A-Z]I/.test(c.code) || !!c.genEd?.includes('IE');
 const creditsOf = (c: Course | undefined) => c?.credits[0] ?? 0;
@@ -97,6 +85,8 @@ export function candidates(
       if (!named && !c.untitled && titles.has(titleKey(c))) return false;
       if (wide && (isSpecial(c) || c.untitled || c.credits[0] < 2 || numberOf(c.code) >= 600)) return false;
       if (!named && c.terms && !c.terms.some((t) => t === 'Fall' || t === 'Spring')) return false;
+      // University Without Walls courses are for students in that program.
+      if (row.programId === 'gen' && subjectOf(c.code) === 'UWW' && !home.has('UWW')) return false;
       if (row.programId === 'gen' && (levelOf(c.code) > 300 || isSpecial(c) || c.credits[0] < 3)) return false;
       return true;
     })
@@ -213,20 +203,7 @@ export function comesFirst(codes: string[], taken: string[], byCode: Map<string,
       if (planned.length) link(planned[0], code);
     }
   }
-  for (const [first, then] of USUAL_ORDER) link(first, then);
-  const parts = new Map<string, [number, string][]>();
-  for (const code of codes) {
-    const title = byCode.get(code)?.title ?? '';
-    const m = title.match(ROMAN);
-    if (m) {
-      const key = `${subjectOf(code)}|${title.replace(ROMAN, '')}`;
-      parts.set(key, [...(parts.get(key) ?? []), [RANK[m[1]], code]]);
-    }
-  }
-  for (const list of parts.values()) {
-    list.sort((a, b) => a[0] - b[0]);
-    for (let i = 1; i < list.length; i++) if (list[i][0] > list[i - 1][0]) link(list[i - 1][1], list[i][1]);
-  }
+  for (const [first, then] of usualOrder(codes, byCode)) link(first, then);
   return before;
 }
 

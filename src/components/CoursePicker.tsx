@@ -1,5 +1,6 @@
 import { useId, useMemo, useState } from 'react';
 import type { Course } from '../lib/types';
+import { cn, Code } from './ui';
 
 interface Props {
   label: string;
@@ -37,10 +38,11 @@ export function CoursePicker({ label, courses, exclude, placeholder, onPick }: P
   };
 
   return (
-    <div className="picker">
-      <label htmlFor={id}>{label}</label>
+    <div className="relative">
+      <label htmlFor={id} className="mb-1.5 block text-[13px] font-medium">{label}</label>
       <input
         id={id}
+        className="field"
         role="combobox"
         aria-expanded={options.length > 0}
         aria-controls={`${id}-list`}
@@ -63,20 +65,21 @@ export function CoursePicker({ label, courses, exclude, placeholder, onPick }: P
         }}
       />
       {options.length > 0 && (
-        <ul id={`${id}-list`} role="listbox" aria-label={label}>
+        <ul id={`${id}-list`} role="listbox" aria-label={label} className="absolute inset-x-0 z-30 mt-1 overflow-y-auto rounded-xl border border-line bg-surface p-1 shadow-xl">
           {options.map((c, i) => (
             <li
               key={c.code}
               id={`${id}-${i}`}
               role="option"
               aria-selected={i === active}
+              className={cn('rounded-lg px-2.5 py-1.5 text-[13px]', i === active && 'bg-tint text-accent-ink')}
               onMouseDown={(e) => {
                 e.preventDefault();
                 pick(c);
               }}
               onMouseEnter={() => setActive(i)}
             >
-              <b>{c.code}</b> {c.title}
+              <Code>{c.code}</Code> {c.title}
             </li>
           ))}
         </ul>
