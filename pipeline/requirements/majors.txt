@@ -1126,6 +1126,20 @@ one LINGUIST 402 | LINGUIST 370 : Speech sounds
 # Russian
 RUSSIAN 301, RUSSIAN 302, RUSSIAN 560, RUSSIAN 561, RUSSIAN 563
 
+== Linguistics and German | Major | Page26270
+# Language preparation
+GERMAN 110, GERMAN 120, GERMAN 230, GERMAN 240
+# Linguistics and German
+note 30 credits split between Linguistics and German. The guide doesn't list the courses, so ask the Linguistics department.
+
+== Linguistics and Anthropology | Major | Page26303
+# Requirements
+note UMass lists this major, but the guide doesn't publish its requirements. Ask the Linguistics department.
+
+== Linguistics and Chinese | Major | Page26303
+# Requirements
+note UMass lists this major, but the guide doesn't publish its requirements. Ask the Linguistics department.
+
 == Judaic Studies | Major | Page26194
 # Required courses
 JUDAIC 101, JUDAIC 102
@@ -1339,3 +1353,13 @@ each "Second Semester"
 each "Third Semester"
 STOCKSCH 182, STOCKSCH 234, STOCKSCH 340
 note Advisor-approved electives.
+
+== Turfgrass Science and Management | Major | Page26524
+# Requirements
+note UMass's list of majors includes a bachelor's degree in turfgrass, but the Stockbridge School's own page names only the associate degree. Ask Stockbridge whether the bachelor's is still open.
+
+== Interdisciplinary Studies (UWW) | Major | Page26537
+# Core curriculum
+UWW 305, UWW 370
+2 of UWW 310, UWW 320, UWW 330, UWW 340, UWW 350, UWW 360 : Two Experiential Reflections courses
+note This is a degree completion program. You design your own concentration, and need at least 12 college credits to apply.

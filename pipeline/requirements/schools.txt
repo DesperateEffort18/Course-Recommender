@@ -1,0 +1,139 @@
+# Which school each major belongs to, and other names students search for.
+# == School name | words that find every major in it
+# Program | official name on UMass's list if different, everyday words
+#
+# requirements.py fails if a major is missing here, or if a name on UMass's official
+# lists of majors and minors doesn't lead to a program.
+
+== Isenberg School of Management | business, business administration, bba, commerce
+Accounting | cpa, audit, tax
+Finance | banking, investing, investment, wall street
+Hospitality and Tourism Management | htm, hotel, restaurant, events, travel
+Management | entrepreneurship, startup, leadership, human resources, hr, business management
+Marketing | advertising, branding, sales
+Operations and Information Management | oim, supply chain, logistics, information systems, business analytics
+Sport Management | sports business, athletics
+
+== Manning College of Information and Computer Sciences | cics, tech, computing
+Computer Science | cs, compsci, coding, programming, software engineering, artificial intelligence, ai, cybersecurity
+Informatics | data science, health informatics, information technology, it
+
+== Riccio College of Engineering | engineer
+Biomedical Engineering | bme
+Chemical Engineering | cheme
+Civil Engineering | structural, construction
+Computer Engineering | hardware, ece
+Electrical Engineering | electronics, ece
+Environmental Engineering | water
+Industrial Engineering | operations research
+Mechanical Engineering | robotics, aerospace, mie
+
+== College of Natural Sciences | stem, science
+Animal Science | pre-vet, equine, horses, zoology
+Applied Plant and Soil Sciences | plant and soil sciences, stockbridge, agriculture, botany, horticulture
+Astronomy | astrophysics, space
+Biochemistry and Molecular Biology | bmb, pre-med
+Biology | pre-med, bio, marine biology, ecology, genetics
+Building and Construction Technology | bct, construction management
+Chemistry | chem, pre-med
+Earth Systems | climate
+Environmental Science | envsci, climate, sustainability
+Food Science | culinary, nutrition
+Geography | gis, maps
+Geology | earth science
+Mathematics | maths, actuary, actuarial science
+Microbiology | pre-med, virology
+Natural Resources Conservation | nrc, forestry, wildlife, environmental conservation
+Neuroscience | brain, pre-med
+Physics |
+Pre-Veterinary Science | pre-vet, vet
+Psychology | psych, mental health
+Science (General) | general science, pre-med
+Statistics and Data Science | data analytics, stats
+Sustainable Food and Farming | stockbridge, agriculture, organic farming
+Turfgrass Science and Management | stockbridge, golf course
+Veterinary Technology | vet tech
+
+== College of Social and Behavioral Sciences | sbs, social science
+Anthropology | archaeology
+Communication | media, communications, pr
+Economics | econ
+Environmental and Natural Resource Economics | resource economics, enre
+Journalism | news, reporting, public relations, sports journalism
+Landscape Architecture | larp, landscape design, urban design
+Legal Studies | pre-law, law
+Managerial Economics | resource economics, business economics, business
+Political Science | government, politics, international relations, pre-law, poli sci
+Public Policy | government, politics
+Social Thought and Political Economy | stpec
+Sociology | criminology, criminal justice, social work
+Sustainable Community Development | urban planning, city planning
+
+== College of Humanities and Fine Arts | hfa, humanities, liberal arts
+Afro-American Studies | african american studies, black studies
+Architecture | architectural studies, building design
+Art | studio arts, graphic design, fine arts, animation, painting, art education
+Art History | museum
+Chinese | chinese language and literature, mandarin, asian studies
+Classics | latin, greek, ancient history
+Classics and Philosophy |
+Comparative Literature | complit
+Computational Linguistics | natural language processing, nlp
+Dance | performing arts
+English | creative writing, literature, writing
+Film Studies | cinema, film production, movies
+French and Francophone Studies | french
+German and Scandinavian Studies | german
+History |
+Italian Studies | italian
+Japanese | japanese language and literature, asian studies
+Judaic Studies | jewish studies, hebrew
+Linguistics | languages
+Linguistics and Anthropology |
+Linguistics and Chinese |
+Linguistics and German |
+Linguistics and Japanese |
+Linguistics and Philosophy |
+Linguistics and Portuguese |
+Linguistics and Psychology |
+Linguistics and Russian |
+Linguistics and Spanish |
+Middle Eastern Studies | arabic, islamic studies
+Music | music education, jazz, performing arts
+Philosophy | ethics, pre-law
+Portuguese | brazil
+Russian, Eurasian and Polish Studies | russian, slavic
+Spanish | latin american studies
+Theater | theatre, drama, acting, performing arts
+Women, Gender, Sexuality Studies | wgss, gender studies, womens studies
+
+== School of Public Health and Health Sciences | sphhs, health
+Kinesiology | exercise science, pre-physical therapy, sports medicine, athletic training
+Nutrition | dietetics, dietitian, food
+Public Health Sciences | epidemiology, public health
+Speech, Language, and Hearing Sciences | communication disorders, slhs, speech pathology, audiology
+
+== Elaine Marieb College of Nursing | health
+Nursing | nurse
+
+== College of Education | teacher
+Education | education (early childhood education), teaching, special education, elementary education
+
+== Design your own | undecided, custom, interdisciplinary
+Individual Concentration (BDIC) | bachelor's degree with individual concentration, design your own major
+Interdisciplinary Studies (UWW) | interdisciplinary studies, university without walls, degree completion, adult learners
+
+== Associate degrees (Stockbridge School of Agriculture) | associate, two-year, agriculture
+Arboriculture and Community Forest Management | trees
+Horticultural Science | sustainable horticulture, plants, gardening
+Landscape Contracting | landscaping
+Sustainable Food and Farming | organic farming
+Turfgrass Science and Management | turfgrass management, golf course
+
+== Minors |
+Arabic | arabic language
+Architecture | architectural studies
+Business | business administration, isenberg, management
+Information Technology | it, computing
+Military Leadership | rotc, army
+Aerospace Studies | rotc, air force

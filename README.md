@@ -3,7 +3,7 @@
 Pick your majors and minors, see everything they require in one place, and get a semester-by-semester plan
 built around what interests you.
 
-It covers 93 majors, 61 minors and 5 associate programs, and 3,941 undergraduate courses, from the
+It covers 98 majors, 62 minors and 5 associate programs, and 3,941 undergraduate courses, from the
 2026-2027 Guide to Undergraduate Programs. It runs entirely in the browser: no server, API key or account.
 
 ## Features
@@ -32,7 +32,7 @@ no held-out set, so treat these numbers as a comparison between methods rather t
 
 1. `pipeline/crawl.py` downloads the catalog, the CICS course pages and the registrar's Gen Ed list.
 2. `pipeline/parse.py` turns about 90 differently formatted department pages into course records.
-3. `pipeline/requirements/` holds each program's requirements in a small text format, written by hand from the catalog. `pipeline/requirements.py` reads it and fails the build if a required course isn't on that program's official page.
+3. `pipeline/requirements/` holds each program's requirements in a small text format, written by hand from the catalog. `pipeline/requirements.py` reads it and fails the build if a required course isn't on that program's official page, or if anything on UMass's official lists of majors and minors is missing.
 4. `pipeline/build.py` writes the data files and averages 100-dimensional word vectors into one vector per course, giving common words less weight.
 5. In the browser, `src/lib/search.ts` combines BM25 keyword scores with the cosine similarity of those vectors.
 6. `src/lib/requirements.ts` assigns courses to requirements with augmenting paths, so a course moves to another requirement when that lets one more count.
@@ -47,6 +47,7 @@ can run on the student's device for free. The tradeoff is that they know words, 
 ## Limits
 
 - The check confirms that course codes are on the official page. It can't confirm that I read "choose two" correctly, so the app shows the official wording next to each program.
+- A few programs are on UMass's list without published requirements (such as Linguistics and Chinese). They can be picked, and the app says what's missing.
 - Rules that a course list can't express, such as grade minimums and approved outside fields, appear as notes to check with an advisor.
 - The order of common sequences such as calculus and chemistry is partly my own list, because most departments don't publish prerequisites.
 - The guide has no descriptions or prerequisites for most departments. Descriptions cover 142 courses, mostly computing and Afro-American Studies. The app says so rather than implying there are none.

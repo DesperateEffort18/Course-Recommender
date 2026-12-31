@@ -54,11 +54,11 @@ export function ProfileView(props: Props) {
         <h2>What you're studying</h2>
         <div className="pair">
           <ProgramPicker
-            label="Majors" placeholder="Search majors" choices={choices} onChange={onChoices}
+            label="Majors" placeholder="Search or scroll, such as business" choices={choices} onChange={onChoices}
             programs={programs.filter((p) => p.kind !== 'Minor')}
           />
           <ProgramPicker
-            label="Minors" placeholder="Search minors" choices={choices} onChange={onChoices}
+            label="Minors" placeholder="Search or scroll" choices={choices} onChange={onChoices}
             programs={programs.filter((p) => p.kind === 'Minor')}
           />
         </div>

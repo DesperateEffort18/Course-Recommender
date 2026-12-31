@@ -55,6 +55,10 @@ export interface Program {
   id: string;
   name: string;
   kind: 'Major' | 'Minor' | 'Associate';
+  /** Majors and associate degrees only. */
+  school?: string;
+  /** Other names people search for. */
+  terms: string[];
   subject: string | null;
   page: string;
   url: string;

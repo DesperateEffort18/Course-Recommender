@@ -1,4 +1,5 @@
 import { useId, useMemo, useState } from 'react';
+import { bySchool, findPrograms, searchTip } from '../lib/programs';
 import type { Choice, Program } from '../lib/types';
 
 interface Props {
@@ -18,12 +19,12 @@ export function ProgramPicker({ label, hint, placeholder, programs, choices, onC
   const [active, setActive] = useState(0);
   const picked = choices.filter((c) => programs.some((p) => p.id === c.id));
 
-  const options = useMemo(() => {
-    const q = text.trim().toLowerCase();
-    return programs
-      .filter((p) => !choices.some((c) => c.id === p.id) && p.name.toLowerCase().includes(q))
-      .sort((a, b) => Number(b.name.toLowerCase().startsWith(q)) - Number(a.name.toLowerCase().startsWith(q)));
-  }, [text, programs, choices]);
+  const groups = useMemo(
+    () => bySchool(findPrograms(programs.filter((p) => !choices.some((c) => c.id === p.id)), text)),
+    [text, programs, choices],
+  );
+  const options = groups.flatMap(([, list]) => list);
+  const tip = searchTip(text);
 
   const add = (p: Program) => {
     onChange([...choices, { id: p.id, option: 0 }]);
@@ -66,23 +67,32 @@ export function ProgramPicker({ label, hint, placeholder, programs, choices, onC
             e.preventDefault();
           }}
         />
+        {open && tip && <p className="tip">{tip}</p>}
         {open && options.length > 0 && (
-          <ul id={`${id}-list`} role="listbox" aria-label={label} className="tall">
-            {options.map((p, i) => (
-              <li
-                key={p.id}
-                id={`${id}-${i}`}
-                role="option"
-                aria-selected={i === active}
-                onMouseDown={(e) => { e.preventDefault(); add(p); }}
-                onMouseMove={() => setActive(i)}
-              >
-                {p.name}{p.kind === 'Associate' && <span className="muted"> associate degree</span>}
-              </li>
+          <div id={`${id}-list`} role="listbox" aria-label={label} className="tall">
+            {groups.map(([school, list]) => (
+              <div key={school} role="group" aria-label={school || undefined}>
+                {school && <p className="school" aria-hidden="true">{school}</p>}
+                {list.map((p) => {
+                  const i = options.indexOf(p);
+                  return (
+                    <div
+                      key={p.id}
+                      id={`${id}-${i}`}
+                      role="option"
+                      aria-selected={i === active}
+                      onMouseDown={(e) => { e.preventDefault(); add(p); }}
+                      onMouseMove={() => setActive(i)}
+                    >
+                      {p.name}
+                    </div>
+                  );
+                })}
+              </div>
             ))}
-          </ul>
+          </div>
         )}
-        {open && !options.length && <p className="no-match">Nothing matches “{text}”.</p>}
+        {open && !options.length && <p className="no-match">Nothing matches “{text}”. Clear the box to see the full list.</p>}
       </div>
       {picked.length > 0 && (
         <ul className="picked">

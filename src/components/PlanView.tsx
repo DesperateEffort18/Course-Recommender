@@ -76,6 +76,7 @@ export function PlanView(props: Props) {
   const warnings = checkPlan(plan, taken, byCode);
   const isTaken = (c: string) => taken.includes(c);
   const total = creditRange([...all], byCode);
+  const unpublished = statuses.filter((s) => !s.rows.length).map((s) => programName(s.program));
   const isMajor = statuses.some((s) => s.program.kind === 'Major');
 
   const share = async () => {
@@ -133,6 +134,11 @@ export function PlanView(props: Props) {
         </div>
       )}
       {report && report.unfilled.length > 0 && <div className="notice"><p><b>Choose these yourself:</b> {report.unfilled.join('; ')}.</p></div>}
+      {unpublished.length > 0 && (
+        <div className="notice">
+          <p><b>Not in this plan:</b> courses for {unpublished.join(' and ')}. The guide doesn't list them, so ask the department what to add.</p>
+        </div>
+      )}
       {removed > 0 && (
         <p className="muted">
           Rebuilding avoids the {removed === 1 ? 'course' : `${removed} courses`} you removed. <button className="link" onClick={onAllowRemoved}>Allow {removed === 1 ? 'it' : 'them'} again</button>

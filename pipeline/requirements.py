@@ -115,6 +115,65 @@ def parse_line(line: str, page: Page, problems: list[str]) -> list[dict]:
     return rules
 
 
+def schools() -> tuple[dict[str, tuple[str, list[str]]], dict[str, list[str]], dict[str, list[str]]]:
+    """Major or associate name -> (school, search words), minor name -> search words, school -> search words."""
+    placed, minors, words = {}, {}, {}
+    split = lambda s: [w.strip() for w in s.split(", ") if w.strip()]
+    for chunk in re.split(r"(?m)^== ", (HERE / "schools.txt").read_text("utf-8"))[1:]:
+        head, *lines = chunk.strip().split("\n")
+        school, _, common = head.partition(" |")
+        words[school] = split(common)
+        for line in filter(None, lines):
+            name, _, own = line.partition(" |")
+            if school == "Minors":
+                minors[name] = split(own)
+            else:
+                kind = "Associate" if school.startswith("Associate") else "Major"
+                placed[f"{name} {kind}"] = (school, split(own))
+    del words["Minors"]
+    return placed, minors, words
+
+
+def same(name: str) -> str:
+    return re.sub(r"[^a-z]+", " ", name.lower().replace("&", "and").replace("\u2019", "'")).strip()
+
+
+def official(chapter: str) -> list[str]:
+    """Program names on one of UMass's own lists, without the advising tracks."""
+    lines = [t for _, t in page_blocks(chapter + ".html")]
+    joined = "\n".join(lines).replace("\n(", " (")
+    return [n for n in joined.split("\n") if n and "(Advising)" not in n]
+
+
+def missing_from_list(programs: list[dict]) -> list[str]:
+    """Names on the official lists that no program answers to."""
+    problems = []
+    for chapter, kinds in (("Chapter6803", {"Major", "Associate"}), ("Chapter6805", {"Minor"})):
+        known = {same(n) for p in programs if p["kind"] in kinds for n in [p["name"], *p["terms"]]}
+        for name in official(chapter):
+            bare = re.sub(r"\s*\((?:Associate|Bachelor|UWW).*$", "", name)
+            if len(name) < 90 and same(bare) not in known and same(name) not in known:
+                problems.append(f"'{name}' is on the official list ({chapter}) but not here")
+    return problems
+
+
+def add_schools(programs: list[dict]) -> list[str]:
+    placed, minors, words = schools()
+    problems = []
+    for p in programs:
+        key = f"{p['name']} {p['kind']}"
+        if p["kind"] == "Minor":
+            p["terms"] = minors.get(p["name"]) or placed.get(f"{p['name']} Major", ("", []))[1]
+        elif key in placed:
+            p["school"], own = placed[key]
+            p["terms"] = own + words[p["school"]]
+        else:
+            problems.append(f"{key} has no school in schools.txt")
+            p["terms"] = []
+    unknown = placed.keys() - {f"{p['name']} {p['kind']}" for p in programs}
+    return problems + [f"{key} is in schools.txt but has no requirements" for key in sorted(unknown)]
+
+
 def load() -> tuple[list[dict], list[str]]:
     codes = Codes(load_subjects())
     blocks, problems = [], []
@@ -162,6 +221,8 @@ def load() -> tuple[list[dict], list[str]]:
                 if "of" in r and r["need"] > len(r["of"]):
                     problems.append(f"{b['name']} {b['kind']}: '{r.get('label')}' needs {r['need']} of {len(r['of'])}")
         programs.append(b)
+    problems += add_schools(programs)
+    problems += missing_from_list(programs)
     return programs, problems
 
 

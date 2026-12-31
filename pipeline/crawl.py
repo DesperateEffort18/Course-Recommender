@@ -16,7 +16,9 @@ EDITION = "2026-2027"
 BASE = f"https://catalog.umass.edu/undergradguide/{EDITION}/"
 CICS_URL = "https://content.cs.umass.edu/content/{term}-course-description"
 CICS_TERMS = ["spring-2025", "fall-2025", "spring-2026", "fall-2026", "spring-2027"]
-EXTRA_PAGES = ["Page26700.html", "Page26875.html", "Page26861.html", "Page26866.html", "Page26871.html", "Page26873.html"]
+EXTRA_PAGES = ["Page26700.html", "Page26875.html", "Page26861.html", "Page26866.html", "Page26871.html", "Page26873.html",
+    # The official lists of majors and minors, and a page only they link to.
+    "Chapter6803.html", "Chapter6805.html", "Page26524.html"]
 CACHE = Path(__file__).parent / ".cache"
 LINK = re.compile(r'<a [^>]*href="((?:Chapter|Page)\d+\.html)"([^>]*)>(.*?)</a>', re.S)
 

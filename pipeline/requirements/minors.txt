@@ -350,3 +350,7 @@ PORTUG 230, PORTUG 240
 # Requirements
 CATALAN 246A, CATALAN 246B, CATALAN 315
 2 of SPANISH 320, SPANISH 321, SPANISH 514, SPANISH 415, SPANISH 431, SPANISH 433 : Electives (6 credits)
+
+== Scandinavian Studies | Minor | Page26272
+# Requirements
+note UMass lists this minor, but the guide only publishes the German minor's requirements. Ask the German and Scandinavian Studies program.

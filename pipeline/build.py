@@ -130,6 +130,7 @@ def build_programs(entries: list[dict], codes: Codes, courses: dict) -> tuple[li
             s["rules"] = [r for r in s["rules"] if (key := json.dumps(r)) not in seen and not seen.add(key)]
         programs.append({
             "id": page if shared[page] == 1 else f"{page}-{slug}", "name": e["name"], "kind": e["kind"],
+            **({"school": e["school"]} if e.get("school") else {}), "terms": e["terms"],
             "subject": subject, "page": page, "url": f"{BASE}{page}.html",
             **({"options": e["options"]} if e["options"] else {}), "sections": e["sections"]})
         if page not in pages:

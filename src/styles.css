@@ -128,7 +128,11 @@ legend { padding: 0; margin-bottom: .4rem; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 2rem; align-items: start; }
 .pair label { font-weight: 600; }
 textarea { font: inherit; color: inherit; display: block; width: 100%; margin: .35rem 0 .5rem; padding: .5rem .7rem; background: var(--surface); border: 1px solid var(--line); border-radius: 7px; resize: vertical; }
-.picker ul.tall { max-height: 19rem; overflow-y: auto; }
+.picker .tall { position: absolute; z-index: 5; inset-inline: 0; margin-top: .25rem; max-height: 22rem; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgb(0 0 0 / .18); }
+.tall [role='option'] { padding: .5rem .8rem; cursor: pointer; line-height: 1.35; }
+.tall [aria-selected='true'] { background: var(--accent-soft); }
+.school { position: sticky; top: 0; padding: .45rem .8rem; background: var(--bg); font-size: .85rem; font-weight: 600; color: var(--soft); }
+.tip { padding: .4rem 0; font-size: .92rem; }
 .no-match { padding-top: .4rem; color: var(--soft); font-size: .92rem; }
 .picked { margin-top: .6rem; display: grid; gap: .45rem; }
 .picked li { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; padding: .5rem .5rem .5rem .8rem; background: var(--accent-soft); border-radius: 8px; font-weight: 600; }
