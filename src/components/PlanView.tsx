@@ -28,6 +28,8 @@ interface Props {
   onAddSemester: () => void;
   onClear: () => void;
   shareUrl: () => string;
+  /** Downloads everything as a file and returns its name. */
+  onSave: () => string;
 }
 
 function PlannedCourse({ code, semester, issues, ...p }: { code: string; semester: string; issues: string[] } & Pick<Props, 'plan' | 'byCode' | 'reasons' | 'onPlan' | 'onTaken' | 'onSwap' | 'options'>) {
@@ -69,7 +71,7 @@ function PlannedCourse({ code, semester, issues, ...p }: { code: string; semeste
 }
 
 export function PlanView(props: Props) {
-  const { plan, taken, courses, byCode, statuses, genEd, report, removed, canBuild, onBuild, onProfile, onAllowRemoved, onPlan, onAddSemester, onClear, shareUrl } = props;
+  const { plan, taken, courses, byCode, statuses, genEd, report, removed, canBuild, onBuild, onProfile, onAllowRemoved, onPlan, onAddSemester, onClear, shareUrl, onSave } = props;
   const [copied, setCopied] = useState('');
   const codes = plan.flatMap((s) => s.courses);
   const all = new Set([...taken, ...codes]);
@@ -116,6 +118,7 @@ export function PlanView(props: Props) {
         </div>
         <div className="plan-buttons">
           {canBuild && <button className="primary" onClick={onBuild}>Rebuild plan</button>}
+          <button className="quiet" onClick={() => setCopied(`Saved as ${onSave()}`)}>Save to a file</button>
           <button className="quiet" onClick={share}>Copy share link</button>
           <button className="quiet" onClick={onAddSemester}>Add a semester</button>
           <button className="quiet" onClick={onClear}>Clear plan</button>

@@ -1,16 +1,9 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { nextSemesters, semestersBetween } from '../lib/plan';
-import type { Choice, Course, Program } from '../lib/types';
+import type { Choice, Course, Goals, Program } from '../lib/types';
 import { CoursePicker } from './CoursePicker';
 import { ProgramPicker } from './ProgramPicker';
 import { TranscriptImport } from './TranscriptImport';
-
-export interface Goals {
-  interests: string[];
-  start: string;
-  finish: string;
-  maxCredits: number;
-}
 
 const IDEAS = [
   'Artificial intelligence', 'Business and startups', 'Climate and environment', 'Creative writing', 'Data analysis', 'Design',
@@ -31,6 +24,8 @@ interface Props {
   onGoals: (goals: Goals) => void;
   hasPlan: boolean;
   onBuild: () => void;
+  /** Shown after the build button. */
+  children?: ReactNode;
 }
 
 export function ProfileView(props: Props) {
@@ -124,6 +119,7 @@ export function ProfileView(props: Props) {
             : `Covers ${semestersBetween(goals.start, goals.finish).length} semesters. You can change every course afterwards.`}
         </p>
       </div>
+      {props.children}
     </div>
   );
 }

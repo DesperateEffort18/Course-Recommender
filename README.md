@@ -14,6 +14,7 @@ It covers 98 majors, 62 minors and 5 associate programs, and 3,941 undergraduate
 - **Yours to change.** Every course says why it's there and can be swapped, moved or removed. Rebuilding keeps the courses you placed and avoids the ones you removed.
 - **Search by meaning.** "Hotels and restaurants" finds *Lodging Operations Management*. Separate interests with commas to mix them.
 - **Transcript upload.** Reads a SPIRE transcript PDF, works out which courses were passed, in progress or dropped, and lets the student check the list before adding it. The file is read in the browser and never uploaded.
+- **Saved work.** Choices are remembered in the browser. They can also be saved to a file, then opened on another computer or browser.
 - **Share a plan** by link.
 
 ## Does the search work?

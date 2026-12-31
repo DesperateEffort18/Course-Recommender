@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ExploreView } from './components/ExploreView';
 import { PlanView } from './components/PlanView';
-import { ProfileView, type Goals } from './components/ProfileView';
+import { ProfileView } from './components/ProfileView';
 import { RequirementsView } from './components/RequirementsView';
+import { SaveWork } from './components/SaveWork';
 import { explainPlan, programName } from './lib/explain';
 import { bySemester, decodePlan, encodePlan, nextSemesters, readChoices, semestersBetween, type Semester } from './lib/plan';
 import { buildPlan, candidates } from './lib/planner';
 import { isOpen, matchAll, matchGenEd, type Row } from './lib/requirements';
 import { CourseSearch, Vectors, type Filters } from './lib/search';
-import type { CatalogData, Choice, Program } from './lib/types';
+import { currentGoals, download, readSave, saveName, writeSave } from './lib/saveFile';
+import type { CatalogData, Choice, Goals, Program } from './lib/types';
 import { useStored } from './lib/useStored';
 
 type Tab = 'profile' | 'requirements' | 'plan' | 'explore';
@@ -20,6 +22,7 @@ async function load<T>(name: string): Promise<T> {
 }
 
 const upcoming = nextSemesters(new Date(), 8);
+const defaultGoals: Goals = { interests: [], start: upcoming[0], finish: upcoming[7], maxCredits: 17 };
 
 export function App() {
   const [data, setData] = useState<CatalogData | null>(null);
@@ -30,7 +33,7 @@ export function App() {
   const [tab, setTab] = useState<Tab>('profile');
   const [choices, setChoices] = useStored<Choice[]>('programs', []);
   const [taken, setTaken] = useStored<string[]>('taken', []);
-  const [goals, setGoals] = useStored<Goals>('goals', { interests: [], start: upcoming[0], finish: upcoming[7], maxCredits: 17 });
+  const [goals, setGoals] = useStored<Goals>('goals', defaultGoals);
   const [plan, setPlan] = useStored<Semester[]>('plan', []);
   /** Courses the planner added, which a rebuild may replace. Everything else in the plan is the student's own. */
   const [suggested, setSuggested] = useStored<string[]>('suggested', []);
@@ -80,10 +83,7 @@ export function App() {
     // Drop anything a catalog update removed, and semesters that have passed.
     setTaken((list) => list.filter((c) => byCode.has(c)));
     setPlan((list) => list.map((s) => ({ ...s, courses: s.courses.filter((c) => byCode.has(c)) })));
-    setGoals((g) => {
-      const start = bySemester(g.start, upcoming[0]) < 0 ? upcoming[0] : g.start;
-      return { ...g, start, finish: bySemester(g.finish, start) < 0 ? start : g.finish };
-    });
+    setGoals((g) => currentGoals(g, upcoming[0]));
   }, [data, byCode, programs, setChoices, setTaken, setPlan, setGoals]);
 
   const takenSet = useMemo(() => new Set(taken), [taken]);
@@ -165,6 +165,12 @@ export function App() {
     window.scrollTo(0, 0);
   };
 
+  const saveToFile = () => {
+    const name = saveName(new Date());
+    download(name, writeSave({ choices, taken, goals, plan, suggested, removed }));
+    return name;
+  };
+
   const semesterNames = plan.length ? plan.map((s) => s.name) : semestersBetween(goals.start, goals.finish);
   const summary = choices.map((c) => programs.get(c.id)).filter((p): p is Program => !!p).map(programName).join(', ');
 
@@ -202,7 +208,16 @@ export function App() {
             programs={programList} choices={choices} onChoices={setChoices} courses={data.courses} byCode={byCode}
             taken={taken} onToggleTaken={toggleTaken} onAddTaken={(codes) => codes.filter((c) => !takenSet.has(c)).forEach(toggleTaken)}
             goals={goals} onGoals={setGoals} hasPlan={planned.size > 0} onBuild={build}
-          />
+          >
+            <SaveWork
+              isEmpty={!choices.length && !taken.length && !planned.size && !goals.interests.length}
+              onSave={saveToFile} onRead={(text) => readSave(text, byCode, programs, defaultGoals)}
+              onOpen={(s) => {
+                setChoices(s.choices); setTaken(s.taken); setGoals(s.goals); setPlan(s.plan);
+                setSuggested(s.suggested); setRemoved(s.removed); setReport(null);
+              }}
+            />
+          </ProfileView>
         )}
         {tab === 'requirements' && (
           <RequirementsView
@@ -228,6 +243,7 @@ export function App() {
               if (bySemester(name, goals.finish) > 0) setGoals({ ...goals, finish: name });
             }}
             onClear={() => { if (window.confirm('Remove every course from your plan?')) { setPlan([]); setSuggested([]); setRemoved([]); setReport(null); } }}
+            onSave={saveToFile}
             shareUrl={() => `${location.origin}${location.pathname}#plan=${encodePlan(plan, taken, choices)}`}
           />
         )}
@@ -243,7 +259,7 @@ export function App() {
         <p>
           Student project, not affiliated with UMass Amherst. Courses and requirements come from the{' '}
           <a href="https://catalog.umass.edu/undergradguide/2026-2027/default.html">{data.edition} Guide to Undergraduate Programs</a>,
-          CICS course pages and the registrar's Gen Ed list, collected {data.built}. Your choices are saved only in this browser.
+          CICS course pages and the registrar's Gen Ed list, collected {data.built}. Your choices stay on your device.
           Check SPIRE and your advisor before registering.
         </p>
       </footer>

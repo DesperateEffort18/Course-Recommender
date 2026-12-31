@@ -73,6 +73,13 @@ export interface Choice {
   option: number;
 }
 
+export interface Goals {
+  interests: string[];
+  start: string;
+  finish: string;
+  maxCredits: number;
+}
+
 export interface VectorData {
   dims: number;
   words: string[];
