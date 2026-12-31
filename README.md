@@ -14,7 +14,9 @@ It covers 98 majors, 62 minors and 5 associate programs, and 3,941 undergraduate
 - **Course details.** A small graph of what a course needs and what it opens up, marked as taken, planned, unlocked or locked, with a list of the requirements it fills.
 - **Combined requirements.** Add any mix of majors and minors, see what's taken, planned and left, and find courses for the gaps. Gen Eds are included.
 - **Transcript upload.** Reads a SPIRE transcript PDF, works out which courses were passed, in progress or dropped, and lets the student check the list before adding it. The file is read in the browser and never uploaded.
-- **Saved work.** Choices are remembered in the browser. They can also be saved to a file, opened on another computer, or shared by link.
+- **All courses.** The whole catalog in one list, sorted by code, title, level, credits or season, with filters.
+- **PDF export.** Downloads the plan semester by semester, with what each course counts for, what's still open and what to check.
+- **Saved work.** Choices are remembered in the browser. They can also be saved as a backup, opened on another computer, or shared by link.
 
 ## Does the search work?
 
@@ -83,5 +85,5 @@ python pipeline/crawl.py
 python pipeline/build.py package/wink-embeddings-sg-100d.json
 ```
 
-Built with React, TypeScript, Tailwind CSS, Framer Motion, dnd-kit, Lucide, Vite and Python (NumPy). Word vectors are from
+Built with React, TypeScript, Tailwind CSS, Framer Motion, dnd-kit, Lucide, jsPDF, Vite and Python (NumPy). Word vectors are from
 [wink-embeddings-sg-100d](https://github.com/winkjs/wink-embeddings-sg-100d) (MIT). Not affiliated with UMass Amherst.

@@ -3,9 +3,10 @@ import {
   type Announcements, type CollisionDetection, type KeyboardCoordinateGetter,
 } from '@dnd-kit/core';
 import { MotionConfig, motion } from 'framer-motion';
-import { Ellipsis, Link2, ListChecks, Menu, RotateCcw, Search, Sparkles, SquareKanban, Trash2, TriangleAlert, UserRound, type LucideIcon } from 'lucide-react';
+import { BookOpen, Ellipsis, FileText, Link2, ListChecks, Menu, RotateCcw, Search, Sparkles, SquareKanban, Trash2, TriangleAlert, UserRound, type LucideIcon } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Board, CardFace, TAKEN } from './components/Board';
+import { CATALOG_START, CatalogView } from './components/CatalogView';
 import { CourseDrawer } from './components/CourseDrawer';
 import { ProfileView } from './components/ProfileView';
 import { RequirementsView } from './components/RequirementsView';
@@ -20,8 +21,8 @@ import type { CatalogData, Program } from './lib/types';
 import { load, usePlanner } from './lib/usePlanner';
 import { useStored } from './lib/useStored';
 
-type View = 'plan' | 'requirements' | 'profile';
-const VIEWS: [View, string, LucideIcon][] = [['plan', 'Plan', SquareKanban], ['requirements', 'Requirements', ListChecks], ['profile', 'Profile', UserRound]];
+type View = 'plan' | 'requirements' | 'courses' | 'profile';
+const VIEWS: [View, string, LucideIcon][] = [['plan', 'Plan', SquareKanban], ['requirements', 'Requirements', ListChecks], ['courses', 'All courses', BookOpen], ['profile', 'Profile', UserRound]];
 const MAC = /Mac|iPhone|iPad/.test(navigator.userAgent);
 
 export function App() {
@@ -58,6 +59,7 @@ function Workspace({ data, programs: programList, search }: { data: CatalogData;
   const [filters, setFilters] = useState<Filters>({});
   const [target, setTarget] = useState('');
   const [focus, setFocus] = useState('');
+  const [catalog, setCatalog] = useState(CATALOG_START);
   /** Courses opened one from another, so Back works. The last one is showing. */
   const [trail, setTrail] = useState<string[]>([]);
   const [toast, setToast] = useState('');
@@ -156,6 +158,10 @@ function Workspace({ data, programs: programList, search }: { data: CatalogData;
       window.prompt('Copy this link', url);
     }
   };
+  const savePdf = () => {
+    setToast('Making your PDF');
+    p.exportPdf().then((name) => setToast(`Downloaded ${name}`), () => setToast('The PDF couldn\u2019t be made. Check your connection and try again.'));
+  };
   const build = () => {
     setDropped('');
     p.build();
@@ -177,6 +183,7 @@ function Workspace({ data, programs: programList, search }: { data: CatalogData;
     />
   );
   const warnings = p.warnings.length;
+  const hasCourses = p.codes.length > 0;
 
   return (
     <DndContext
@@ -215,9 +222,10 @@ function Workspace({ data, programs: programList, search }: { data: CatalogData;
             {more && (
               <div className="absolute top-full right-0 z-30 mt-1 grid w-52 rounded-xl border border-line bg-surface p-1 shadow-xl">
                 {([
+                  [FileText, 'Download plan (PDF)', savePdf, !hasCourses],
                   [Link2, 'Copy share link', () => void share(), !planned.size],
                   [Trash2, 'Clear plan', () => { if (window.confirm('Remove every course from your plan?')) p.clearPlan(); }, !planned.size],
-                  [RotateCcw, 'Start over', () => { if (window.confirm('Remove your programs, courses, interests and plan? Save a file first if you want to keep them.')) { p.startOver(); go('profile'); } }, p.isEmpty],
+                  [RotateCcw, 'Start over', () => { if (window.confirm('Remove your programs, courses, interests and plan? Save a backup first if you want to keep them.')) { p.startOver(); go('profile'); } }, p.isEmpty],
                 ] as const).map(([Icon, label, act, off]) => (
                   <Button key={label} look="ghost" className="!justify-start" icon={<Icon size={14} />} disabled={off} onClick={() => { setMore(false); act(); }}>{label}</Button>
                 ))}
@@ -245,7 +253,7 @@ function Workspace({ data, programs: programList, search }: { data: CatalogData;
                 {VIEWS.map(([id, label, Icon]) => (
                   <button key={id} aria-current={view === id ? 'page' : undefined} onClick={() => go(id)} className={cn('relative flex h-7.5 items-center gap-1.5 rounded-md px-2.5 text-[13px] font-medium transition-colors', view === id ? 'text-ink' : 'text-soft hover:text-ink')}>
                     {view === id && <motion.span layoutId="view" className="absolute inset-0 rounded-md bg-surface shadow-sm" transition={SPRING} />}
-                    <Icon size={14} className="relative" /><span className="relative">{label}</span>
+                    <Icon size={14} className="relative max-sm:hidden" /><span className="relative">{label}</span>
                   </button>
                 ))}
               </nav>
@@ -255,6 +263,7 @@ function Workspace({ data, programs: programList, search }: { data: CatalogData;
                   {warnings > 0 && <span className="ml-2 inline-flex items-center gap-1 font-medium text-warn"><TriangleAlert size={13} />{warnings} {warnings === 1 ? 'thing' : 'things'} to check</span>}
                 </p>
               )}
+              {view === 'plan' && hasCourses && <Button className="sm:ml-auto" icon={<FileText size={14} />} onClick={savePdf}>Download PDF</Button>}
             </div>
 
             {view === 'plan' && (
@@ -268,7 +277,9 @@ function Workspace({ data, programs: programList, search }: { data: CatalogData;
             )}
             {view !== 'plan' && (
               <div ref={center} className="min-h-0 flex-1 overflow-y-auto pt-2">
-                {view === 'requirements' ? (
+                {view === 'courses' ? (
+                  <CatalogView data={data} state={catalog} onState={setCatalog} taken={takenSet} planned={planned} listedIn={p.listedIn} semesters={semesters} onAdd={move} onOpen={open} />
+                ) : view === 'requirements' ? (
                   <RequirementsView
                     statuses={statuses} genEd={genEd} byCode={byCode} taken={takenSet} planned={planned} focus={focus} onToggleTaken={p.toggleTaken} onOpen={open}
                     onFind={(row) => { setFilters({ requirement: row }); setQuery(''); find(); }} onProfile={() => go('profile')}
@@ -285,7 +296,7 @@ function Workspace({ data, programs: programList, search }: { data: CatalogData;
                       programs={programList} choices={p.choices} onChoices={p.setChoices} courses={data.courses} byCode={byCode} taken={taken}
                       onToggleTaken={p.toggleTaken} onAddTaken={p.addTaken} goals={goals} onGoals={p.setGoals} hasPlan={planned.size > 0} onBuild={build}
                     >
-                      <SaveWork isEmpty={p.isEmpty} onSave={p.saveToFile} onRead={p.readFile} onOpen={p.open} />
+                      <SaveWork isEmpty={p.isEmpty} hasCourses={hasCourses} onPdf={savePdf} onSave={p.saveToFile} onRead={p.readFile} onOpen={p.open} />
                     </ProfileView>
                     <p className="mx-auto max-w-3xl px-4 pb-8 text-[12px] text-faint">
                       Student project, not affiliated with UMass Amherst. Courses and requirements come from the{' '}

@@ -2,10 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { explainPlan, programName } from './explain';
 import { linkCourses } from './graph';
 import { bucketsFor, doubleCounts } from './overlap';
-import { bySemester, checkPlan, decodePlan, encodePlan, moveCourse, nextSemesters, readChoices, semestersBetween, type Semester } from './plan';
+import type { PdfCourse } from './planPdf';
+import { bySemester, checkPlan, creditRange, decodePlan, encodePlan, moveCourse, nextSemesters, readChoices, semestersBetween, showCredits, type Semester } from './plan';
 import { buildPlan, candidates } from './planner';
-import { isOpen, matchAll, matchGenEd, type Row } from './requirements';
-import { currentGoals, download, readSave, saveName, writeSave, type Saved } from './saveFile';
+import { IN_MAJOR, isOpen, matchAll, matchGenEd, type Row } from './requirements';
+import { currentGoals, download, fileDate, readSave, saveName, writeSave, type Saved } from './saveFile';
 import { Vectors, type CourseSearch } from './search';
 import type { CatalogData, Choice, Goals, Program } from './types';
 import { useStored } from './useStored';
@@ -178,6 +179,38 @@ export function usePlanner(data: CatalogData, programList: Program[], search: Co
     build(example);
   };
 
+  /** Download the plan as a PDF to read, print or give to an advisor. */
+  const exportPdf = async () => {
+    const line = (code: string): PdfCourse => {
+      const counted = buckets(code).filter((b) => b.state === 'counts');
+      const majors = [...new Set(counted.filter((b) => b.owner !== 'Gen Ed').map((b) => b.owner))];
+      const general = counted.filter((b) => b.owner === 'Gen Ed').map((b) => b.label);
+      const counts = [...majors, ...(general.length ? [`Gen Ed (${general.join(', ')})`] : [])].join(', ');
+      const course = byCode.get(code)!;
+      return { code, title: course.title, credits: showCredits(course.credits), counts: counts || reasons.get(code)?.[0]?.text || 'Elective' };
+    };
+    const sum = (list: string[]) => showCredits(creditRange(list, byCode));
+    const isMajor = statuses.some((s) => s.program.kind === 'Major');
+    const { savePlanPdf } = await import('./planPdf');
+    const name = `course-plan-${fileDate(new Date())}.pdf`;
+    await savePlanPdf(name, {
+      programs: statuses.map((s) => programName(s.program) + (s.program.options ? ` (${s.program.options[s.option]})` : '')),
+      made: new Date().toLocaleDateString('en-US', { dateStyle: 'long' }),
+      credits: sum(codes),
+      completed: { credits: `${sum(taken)} credits`, courses: taken.map(line) },
+      semesters: plan.map((s) => ({ name: s.name, credits: `${sum(s.courses)} credits`, courses: s.courses.map(line) })),
+      open: [
+        ...statuses.flatMap((s) => s.rows.filter(isOpen).map((r) => {
+          const left = 'need' in r.rule ? r.rule.of?.filter((c) => !r.filled.includes(c)) ?? [] : [];
+          return `${programName(s.program)}: ${r.label || (left.length ? left.join(', ') : r.section)}`;
+        })),
+        ...(isMajor ? genEd.filter((r) => isOpen(r) && !('gen' in r.rule && IN_MAJOR.has(r.rule.gen[0]))).map((r) => `Gen Ed: ${r.label}`) : []),
+      ],
+      warnings: warnings.map((w) => `${w.semester}: ${w.code ? `${w.code} ${w.text}` : w.text.replace(/^is /, '')}`),
+    });
+    return name;
+  };
+
   const addSemester = () => {
     const [season, year] = board.at(-1)!.name.split(' ');
     const name = season === 'Fall' ? `Spring ${+year + 1}` : `Fall ${year}`;
@@ -207,6 +240,7 @@ export function usePlanner(data: CatalogData, programList: Program[], search: Co
     },
     dismissShared: () => { setShared(null); history.replaceState(null, '', location.pathname); },
     shareUrl: () => `${location.origin}${location.pathname}#plan=${encodePlan(plan, taken, choices)}`,
+    exportPdf,
     saveToFile: () => {
       const name = saveName(new Date());
       download(name, writeSave({ choices, taken, goals, plan, suggested, removed }));

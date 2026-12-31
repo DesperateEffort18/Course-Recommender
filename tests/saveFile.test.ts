@@ -44,5 +44,5 @@ describe('saving to a file', () => {
     const goals = { ...saved.goals, start: 'Fall 2024', finish: 'Spring 2026' };
     expect(read(writeSave({ ...saved, goals }))!.saved.goals).toMatchObject({ start: 'Spring 2027', finish: 'Spring 2027' });
   });
-  it('names the file by date', () => expect(saveName(new Date(2027, 0, 5))).toBe('course-plan-2027-01-05.json'));
+  it('names the file by date', () => expect(saveName(new Date(2027, 0, 5))).toBe('course-plan-backup-2027-01-05.json'));
 });

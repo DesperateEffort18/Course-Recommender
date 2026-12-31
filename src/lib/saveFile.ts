@@ -16,8 +16,9 @@ const SEMESTER = /^(Fall|Spring|Summer|Winter) \d{4}$/;
 
 export const writeSave = (saved: Saved) => JSON.stringify({ app: APP, version: 1, ...saved }, null, 1);
 
-export const saveName = (today: Date) =>
-  `course-plan-${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}.json`;
+export const fileDate = (day: Date) => [day.getFullYear(), day.getMonth() + 1, day.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+
+export const saveName = (today: Date) => `course-plan-backup-${fileDate(today)}.json`;
 
 /** Move goals that start in a past semester up to the next one. */
 export function currentGoals(goals: Goals, next: string): Goals {
