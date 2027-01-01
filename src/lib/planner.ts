@@ -1,4 +1,4 @@
-import { seasonOf, type Semester } from './plan';
+import { DEGREE_CREDITS, seasonOf, type Semester } from './plan';
 import { checkPrereqs } from './prereq';
 import {
   accepts, IN_MAJOR, isOpen, isSpecial, matchAll, matchGenEd, SHARED_POOL, STANDS_IN, type ProgramStatus, type Row,
@@ -32,10 +32,11 @@ export interface PlanResult {
   freeCredits: number;
 }
 
-const DEGREE_CREDITS = 120;
 const SEMESTERS_IN_DEGREE = 8;
 
 const isCapstone = (c: Course) => /capstone|senior|integrative experience/i.test(c.title) || /49\dI?|49\d[A-Z]I/.test(c.code) || !!c.genEd?.includes('IE');
+/** College Writing is a first-year requirement. */
+const isWriting = (c: Course | undefined) => !!c?.genEd?.includes('CW');
 const creditsOf = (c: Course | undefined) => c?.credits[0] ?? 0;
 const titleKey = (c: Course) => c.title.toLowerCase().replace(/\W+/g, ' ').replace(/ ?honors ?/, '').trim();
 
@@ -146,21 +147,22 @@ export function buildPlan(input: PlanInput): PlanResult {
   };
   fill(openRows);
 
-  const isMajor = choices.some((c) => programs.get(c.id)?.kind === 'Major');
-  if (isMajor)
+  // Undecided students can start on Gen Eds and things they like.
+  const wholeDegree = !choices.length || choices.some((c) => programs.get(c.id)?.kind === 'Major');
+  if (wholeDegree)
     fill(() => matchGenEd(chosen, byCode, statuses()).filter((r) => isOpen(r) && !('gen' in r.rule && IN_MAJOR.has(r.rule.gen[0]))), genEdOnly);
 
   // Use spare room for electives that match the student's interests.
   const total = () => chosen.reduce((n, c) => n + creditsOf(byCode.get(c)), 0);
   const room = () => Math.min(DEGREE_CREDITS - total(), semesters.length * maxCredits - (total() - taken.reduce((n, c) => n + creditsOf(byCode.get(c)), 0)));
-  if (isMajor) {
+  if (wholeDegree) {
     const titles = new Set(chosen.map((c) => byCode.get(c)).filter(Boolean).map((c) => titleKey(c!)));
     const liked = courses
       .filter((c) => (interest.get(c.code) ?? 0) > CLEAR_MATCH && !have.has(c.code) && !avoid?.has(c.code) && !c.untitled && !isSpecial(c)
-        && c.credits[0] >= 3 && numberOf(c.code) < 500 && (!c.terms || c.terms.some((t) => t === 'Fall' || t === 'Spring')) && !/\d9\d[A-Z]*$|\dH$/.test(c.code) && checkPrereqs(c, have).kind !== 'missing')
+        && c.credits[0] >= 3 && numberOf(c.code) < (choices.length ? 500 : 300) && (!c.terms || c.terms.some((t) => t === 'Fall' || t === 'Spring')) && !/\d9\d[A-Z]*$|\dH$/.test(c.code) && checkPrereqs(c, have).kind !== 'missing')
       .sort((a, b) => interest.get(b.code)! - interest.get(a.code)!);
     for (const c of liked) {
-      if (extra.size >= 6 || room() < creditsOf(c)) break;
+      if (extra.size >= (choices.length ? 6 : 4) || room() < creditsOf(c)) break;
       if (titles.has(titleKey(c))) continue;
       titles.add(titleKey(c));
       add(c.code);
@@ -168,7 +170,7 @@ export function buildPlan(input: PlanInput): PlanResult {
     }
   }
 
-  const freeCredits = isMajor ? Math.max(0, Math.round(DEGREE_CREDITS - total())) : 0;
+  const freeCredits = wholeDegree ? Math.max(0, Math.round(DEGREE_CREDITS - total())) : 0;
   const { result, leftOver } = schedule(chosen.filter((c) => !taken.includes(c)), { ...input, byCode, pinned, freeCredits, light: new Set([...genEdOnly, ...extra]) });
   return { semesters: result, leftOver, unfilled: [...unfilled.values()], freeCredits };
 }
@@ -226,8 +228,11 @@ function schedule(codes: string[], input: ScheduleInput): { result: Semester[]; 
   };
   const earliest = (code: string) => {
     const c = byCode.get(code)!;
+    if (isWriting(c)) return 0;
     if (isCapstone(c) && levelOf(code) >= 300) return 6;
-    return { 100: 0, 200: 1, 300: 3, 400: 5 }[levelOf(code)] ?? 5;
+    // A lab comes with its lecture or after it, so don't put one early.
+    const lab = levelOf(code) > 100 && /\blab(oratory)?\b/i.test(c.title) ? 1 : 0;
+    return Math.min(5, ({ 100: 0, 200: 1, 300: 3, 400: 5 }[levelOf(code)] ?? 5) + lab);
   };
 
   let waiting = codes.filter((c) => !placed.has(c));
@@ -257,7 +262,9 @@ function schedule(codes: string[], input: ScheduleInput): { result: Semester[]; 
   for (let i = 0; i < count; i++) {
     const pinnedLater = [...pinned].filter(([, s]) => s > i).reduce((n, [c]) => n + creditsOf(byCode.get(c)), 0);
     const left = waiting.reduce((n, c) => n + creditsOf(byCode.get(c)), 0) + load(i) + pinnedLater;
-    const target = Math.min(maxCredits, Math.max(Math.ceil(left / (count - i)), freeCredits ? 0 : Math.min(12, left)));
+    // Without a major, take Gen Eds first and leave later semesters open for one.
+    const undecided = !input.choices.length;
+    const target = Math.min(maxCredits, undecided ? 15 : Math.max(Math.ceil(left / (count - i)), freeCredits ? 0 : Math.min(12, left)));
     const terms = count - i;
     // A course is urgent when the courses waiting on it need every semester that's left.
     const urgent = (code: string) => depth(code) + 1 >= terms - 1;
@@ -266,7 +273,7 @@ function schedule(codes: string[], input: ScheduleInput): { result: Semester[]; 
       (urgent(code) ? -100 : 0) + (early(code) ? 60 : 0) - 6 * depth(code) + numberOf(code) / 50 + (light.has(code) ? 4 : 0);
 
     const lightLeft = waiting.filter((c) => light.has(c)).length;
-    const lightNow = Math.ceil(lightLeft / terms);
+    const lightNow = undecided ? lightLeft : Math.ceil(lightLeft / terms);
     let lights = 0;
     const attempt = (allow: (code: string) => boolean, limit: number, maxLight = Infinity) => {
       for (const code of waiting.filter((c) => ready(c, i) && runsIn(c, i) && allow(c)).sort((a, b) => rank(a) - rank(b))) {
@@ -279,16 +286,21 @@ function schedule(codes: string[], input: ScheduleInput): { result: Semester[]; 
     };
     const limit = Math.min(maxCredits, target + 1);
     attempt((c) => urgent(c) && !light.has(c), maxCredits);
+    attempt((c) => isWriting(byCode.get(c)), maxCredits);
     attempt((c) => light.has(c) && !early(c), limit, lightNow);
     attempt((c) => !light.has(c) && !early(c), limit);
     attempt((c) => !early(c), limit);
-    attempt((c) => earliest(c) <= standing + i + 1, limit);
+    // First-semester students shouldn't land in a 200-level course just to fill space.
+    if (standing + i > 0 || !freeCredits) attempt((c) => earliest(c) <= standing + i + 1, limit);
     if (i >= count - 3) attempt(() => true, limit);
   }
-  // Anything that missed its turn takes the first semester with room.
+  // Anything that missed its turn takes a semester with room.
   for (const code of [...waiting].sort((a, b) => depth(b) - depth(a) || numberOf(a) - numberOf(b))) {
     const last = Math.min(count, ...codes.filter((x) => before.get(x)?.has(code) && placed.has(x)).map((x) => placed.get(x)!));
     const open = Array.from({ length: last }, (_, i) => i).filter((i) => ready(code, i) && runsIn(code, i));
+    // Semesters this course suits come first, then the closest ones before them.
+    const suits = earliest(code) - standing;
+    open.sort((a, b) => Number(a < suits) - Number(b < suits) || (a < suits ? b - a : a - b));
     const spot = open.find((i) => fits(code, i)) ?? open.find((i) => makeRoom(code, i));
     if (spot !== undefined) placed.set(code, spot);
   }

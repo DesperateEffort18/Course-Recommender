@@ -3,7 +3,7 @@ import { explainPlan, programName } from './explain';
 import { linkCourses } from './graph';
 import { bucketsFor, doubleCounts } from './overlap';
 import type { PdfCourse } from './planPdf';
-import { bySemester, checkPlan, creditRange, decodePlan, encodePlan, moveCourse, nextSemesters, readChoices, semestersBetween, showCredits, type Semester } from './plan';
+import { bySemester, checkPlan, creditRange, currentSemester, decodePlan, DEGREE_CREDITS, electiveRoom, encodePlan, moveCourse, nextSemesters, readChoices, semestersBetween, showCredits, type Semester } from './plan';
 import { buildPlan, candidates } from './planner';
 import { IN_MAJOR, isOpen, matchAll, matchGenEd, type Row } from './requirements';
 import { currentGoals, download, fileDate, readSave, saveName, writeSave, type Saved } from './saveFile';
@@ -12,7 +12,11 @@ import type { CatalogData, Choice, Goals, Program } from './types';
 import { useStored } from './useStored';
 
 const upcoming = nextSemesters(new Date(), 8);
-const defaultGoals: Goals = { interests: [], start: upcoming[0], finish: upcoming[7], maxCredits: 17 };
+const current = currentSemester(new Date());
+/** Four years at most, ending in spring like most degrees do. */
+const lastSpring = upcoming.findLast((s) => s.startsWith('Spring'))!;
+const defaultGoals: Goals = { interests: [], start: upcoming[0], finish: lastSpring, maxCredits: 17 };
+const UNDO_STEPS = 30;
 
 export async function load<T>(name: string): Promise<T> {
   const response = await fetch(`./data/${name}.json`);
@@ -22,14 +26,18 @@ export async function load<T>(name: string): Promise<T> {
 
 /** Everything the student chose, what follows from it, and the ways to change it. */
 export function usePlanner(data: CatalogData, programList: Program[], search: CourseSearch) {
-  const [choices, setChoices] = useStored<Choice[]>('programs', []);
+  const [choices, setChoicesNow] = useStored<Choice[]>('programs', []);
   const [taken, setTaken] = useStored<string[]>('taken', []);
-  const [goals, setGoals] = useStored<Goals>('goals', defaultGoals);
+  const [goals, setGoalsNow] = useStored<Goals>('goals', defaultGoals);
   const [plan, setPlan] = useStored<Semester[]>('plan', []);
   /** Courses the planner added, which a rebuild may replace. Everything else in the plan is the student's own. */
   const [suggested, setSuggested] = useStored<string[]>('suggested', []);
   const [removed, setRemoved] = useStored<string[]>('removed', []);
   const [report, setReport] = useStored<{ leftOver: string[]; unfilled: string[] } | null>('report', null);
+  /** What the plan was built from, to tell when it's out of date. */
+  const [basis, setBasis] = useStored<string>('basis', '');
+  const [example, setExample] = useStored('example', false);
+  const [past, setPast] = useState<(Saved & { report: typeof report; basis: string; example: boolean })[]>([]);
   const [shared, setShared] = useState<NonNullable<ReturnType<typeof decodePlan>> | null>(null);
   const [vectorsReady, setVectorsReady] = useState(!!search.vectors);
 
@@ -59,12 +67,29 @@ export function usePlanner(data: CatalogData, programList: Program[], search: Co
       old = JSON.parse(localStorage.getItem('program') ?? 'null');
       localStorage.removeItem('program');
     } catch { /* storage is blocked */ }
-    setChoices((saved) => readChoices(saved.length ? saved : old, programs));
-    // Drop anything a catalog update removed, and semesters that have passed.
+    setChoicesNow((saved) => readChoices(saved.length ? saved : old, programs));
+    // Drop anything a catalog update removed, and empty semesters that have passed.
     setTaken((list) => list.filter((c) => byCode.has(c)));
-    setPlan((list) => list.map((s) => ({ ...s, courses: s.courses.filter((c) => byCode.has(c)) })));
-    setGoals((g) => currentGoals(g, upcoming[0]));
-  }, [byCode, programs, setChoices, setTaken, setPlan, setGoals]);
+    setPlan((list) => list.map((s) => ({ ...s, courses: s.courses.filter((c) => byCode.has(c)) })).filter((s) => s.courses.length || bySemester(s.name, current) >= 0));
+    setGoalsNow((g) => currentGoals(g, current));
+  }, [byCode, programs, setChoicesNow, setTaken, setPlan, setGoalsNow]);
+
+  /** Keep a copy of everything before a change, so it can be undone. */
+  const step = useRef(0);
+  const remember = () => {
+    step.current++;
+    setPast((old) => [...old, { choices, taken, goals, plan, suggested, removed, report, basis, example }].slice(-UNDO_STEPS));
+  };
+  const undo = () => {
+    const last = past.at(-1);
+    if (!last) return;
+    step.current++;
+    setPast(past.slice(0, -1));
+    setChoicesNow(last.choices); setTaken(last.taken); setGoalsNow(last.goals); setPlan(last.plan);
+    setSuggested(last.suggested); setRemoved(last.removed); setReport(last.report); setBasis(last.basis); setExample(last.example);
+  };
+  const setChoices = (next: Choice[]) => { remember(); setChoicesNow(next); };
+  const setGoals = (next: Goals) => { remember(); setGoalsNow(next); };
 
   /** The semesters on the board, which exist before anything is planned. */
   const board = useMemo(
@@ -124,12 +149,14 @@ export function usePlanner(data: CatalogData, programList: Program[], search: Co
     setRemoved((old) => [...old.filter((c) => c !== code), ...(to ? [] : [code])]);
   }, [setTakenCourse, setPlan, setSuggested, setRemoved, goals.start, goals.finish]);
 
-  const toggleTaken = useCallback((code: string) => {
+  const toggleTaken = (code: string) => {
+    remember();
     if (takenSet.has(code)) setTakenCourse(code, false);
     else move(code, 'taken');
-  }, [takenSet, setTakenCourse, move]);
+  };
 
   const swap = (from: string, to: string) => {
+    remember();
     setPlan((old) => old.map((s) => ({ ...s, courses: s.courses.map((c) => (c === from ? to : c)) })));
     setSuggested((old) => old.filter((c) => c !== from));
     setRemoved((old) => [...old.filter((c) => c !== from && c !== to), from]);
@@ -142,7 +169,9 @@ export function usePlanner(data: CatalogData, programList: Program[], search: Co
     return candidates(row, data.courses, byCode, new Set(others), interest, open, subjects).filter((c) => c.code !== code).slice(0, 5);
   };
 
-  const build = (from: Saved = { choices, taken, goals, plan, suggested, removed }) => {
+  const signature = (c: Choice[], g: Goals) => JSON.stringify([c.map((x) => [x.id, x.option]), g.interests, g.start, g.finish, g.maxCredits]);
+  const layOut = (from: Saved) => {
+    setBasis(signature(from.choices, from.goals));
     const auto = new Set(from.suggested);
     const own = from.plan.map((s) => ({ ...s, courses: s.courses.filter((c) => !auto.has(c)) }));
     const names = [...new Set([...semestersBetween(from.goals.start, from.goals.finish), ...own.filter((s) => s.courses.length).map((s) => s.name)])].sort(bySemester);
@@ -161,9 +190,11 @@ export function usePlanner(data: CatalogData, programList: Program[], search: Co
   };
 
   const open = (s: Saved) => {
-    setChoices(s.choices); setTaken(s.taken); setGoals(s.goals); setPlan(s.plan);
-    setSuggested(s.suggested); setRemoved(s.removed); setReport(null);
+    remember();
+    setChoicesNow(s.choices); setTaken(s.taken); setGoalsNow(s.goals); setPlan(s.plan);
+    setSuggested(s.suggested); setRemoved(s.removed); setReport(null); setBasis(''); setExample(false);
   };
+  const build = () => { remember(); layOut({ choices, taken, goals, plan, suggested, removed }); };
   const startOver = () => open({ choices: [], taken: [], goals: defaultGoals, plan: [], suggested: [], removed: [] });
 
   /** A made-up student, so there's something to try before entering anything. */
@@ -172,12 +203,20 @@ export function usePlanner(data: CatalogData, programList: Program[], search: Co
     const example: Saved = {
       choices: [...pick('Computer Science', 'Major'), ...pick('Mathematics', 'Minor')],
       taken: ['CICS 110', 'CICS 160', 'MATH 131', 'ENGLWRIT 112', 'ECON 103'].filter((c) => byCode.has(c)),
-      goals: { interests: ['Machine learning', 'Optimization'], start: upcoming[0], finish: upcoming[6], maxCredits: 17 },
+      goals: { interests: ['Machine learning', 'Optimization'], start: upcoming[0], finish: lastSpring, maxCredits: 17 },
       plan: [], suggested: [], removed: [],
     };
     open(example);
-    build(example);
+    layOut(example);
+    setExample(true);
   };
+
+  /** Minors and associate programs alone don't say what a whole bachelor's degree needs. */
+  const wholeDegree = !statuses.length || statuses.some((s) => s.program.kind === 'Major');
+  const room = useMemo(() => (wholeDegree && planned.size ? electiveRoom(board, taken, byCode, goals.maxCredits) : new Map<string, number>()), [wholeDegree, planned, board, taken, byCode, goals.maxCredits]);
+  const freeLeft = wholeDegree && planned.size ? Math.max(0, DEGREE_CREDITS - creditRange([...new Set([...codes, ...(report?.leftOver ?? [])])], byCode)[0]) : 0;
+  /** Semesters that are over but still in the plan. */
+  const finished = board.filter((s) => s.courses.length && bySemester(s.name, current) < 0);
 
   /** Download the plan as a PDF to read, print or give to an advisor. */
   const exportPdf = async () => {
@@ -190,7 +229,6 @@ export function usePlanner(data: CatalogData, programList: Program[], search: Co
       return { code, title: course.title, credits: showCredits(course.credits), counts: counts || reasons.get(code)?.[0]?.text || 'Elective' };
     };
     const sum = (list: string[]) => showCredits(creditRange(list, byCode));
-    const isMajor = statuses.some((s) => s.program.kind === 'Major');
     const { savePlanPdf } = await import('./planPdf');
     const name = `course-plan-${fileDate(new Date())}.pdf`;
     await savePlanPdf(name, {
@@ -204,7 +242,8 @@ export function usePlanner(data: CatalogData, programList: Program[], search: Co
           const left = 'need' in r.rule ? r.rule.of?.filter((c) => !r.filled.includes(c)) ?? [] : [];
           return `${programName(s.program)}: ${r.label || (left.length ? left.join(', ') : r.section)}`;
         })),
-        ...(isMajor ? genEd.filter((r) => isOpen(r) && !('gen' in r.rule && IN_MAJOR.has(r.rule.gen[0]))).map((r) => `Gen Ed: ${r.label}`) : []),
+        ...(wholeDegree ? genEd.filter((r) => isOpen(r) && !('gen' in r.rule && IN_MAJOR.has(r.rule.gen[0]))).map((r) => `Gen Ed: ${r.label}`) : []),
+        ...(freeLeft > 0 ? [`${freeLeft} credits of free electives, to reach the 120 a degree needs`] : []),
       ],
       warnings: warnings.map((w) => `${w.semester}: ${w.code ? `${w.code} ${w.text}` : w.text.replace(/^is /, '')}`),
     });
@@ -214,31 +253,42 @@ export function usePlanner(data: CatalogData, programList: Program[], search: Co
   const addSemester = () => {
     const [season, year] = board.at(-1)!.name.split(' ');
     const name = season === 'Fall' ? `Spring ${+year + 1}` : `Fall ${year}`;
+    remember();
     setPlan([...board, { name, courses: [] }]);
-    if (bySemester(name, goals.finish) > 0) setGoals({ ...goals, finish: name });
+    if (bySemester(name, goals.finish) > 0) setGoalsNow({ ...goals, finish: name });
   };
   const removeSemester = (name: string) => {
     const rest = board.filter((s) => s.name !== name || s.courses.length);
+    remember();
     setPlan(rest);
-    if (goals.finish === name) setGoals({ ...goals, finish: rest.at(-1)!.name });
+    if (goals.finish === name) setGoalsNow({ ...goals, finish: rest.at(-1)!.name });
   };
 
   return {
     data, byCode, programs, programList, links, search, vectorsReady,
     choices, setChoices, taken, takenSet, goals, setGoals, board, planned, codes, removed, report, shared,
     matched, statuses, genEd, listedIn, subjects, reasons, warnings, buckets, doubles,
-    move, toggleTaken, swap, swapsFor, build, open, startOver, tryExample, addSemester, removeSemester,
-    addTaken: (list: string[]) => list.filter((c) => !takenSet.has(c)).forEach((c) => move(c, 'taken')),
-    clearPlan: () => { setPlan([]); setSuggested([]); setRemoved([]); setReport(null); },
-    allowRemoved: () => setRemoved([]),
+    wholeDegree, room, freeLeft, finished, example, undo, canUndo: past.length > 0, step,
+    stale: !!basis && planned.size > 0 && basis !== signature(choices, goals),
+    move: (code: string, to: string) => { remember(); move(code, to); },
+    finishSemester: (s: Semester) => {
+      remember();
+      s.courses.forEach((c) => move(c, 'taken'));
+      setPlan((old) => old.filter((x) => x.name !== s.name));
+    },
+    toggleTaken, swap, swapsFor, build, open, startOver, tryExample, addSemester, removeSemester,
+    addTaken: (list: string[]) => { remember(); list.filter((c) => !takenSet.has(c)).forEach((c) => move(c, 'taken')); },
+    clearPlan: () => { remember(); setPlan([]); setSuggested([]); setRemoved([]); setReport(null); setBasis(''); },
+    allowRemoved: () => { remember(); setRemoved([]); },
     isEmpty: !choices.length && !taken.length && !planned.size && !goals.interests.length,
     openShared: () => {
       if (!shared) return;
-      setPlan(shared.plan); setTaken(shared.taken); setChoices(shared.choices);
-      setSuggested([]); setRemoved([]); setReport(null);
-      setShared(null); history.replaceState(null, '', location.pathname);
+      remember();
+      setPlan(shared.plan); setTaken(shared.taken); setChoicesNow(shared.choices);
+      setSuggested([]); setRemoved([]); setReport(null); setBasis(''); setExample(false);
+      setShared(null); history.replaceState(history.state, '', location.pathname);
     },
-    dismissShared: () => { setShared(null); history.replaceState(null, '', location.pathname); },
+    dismissShared: () => { setShared(null); history.replaceState(history.state, '', location.pathname); },
     shareUrl: () => `${location.origin}${location.pathname}#plan=${encodePlan(plan, taken, choices)}`,
     exportPdf,
     saveToFile: () => {

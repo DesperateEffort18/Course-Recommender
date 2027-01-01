@@ -64,7 +64,7 @@ export function CatalogView({ data, state, onState, taken, planned, listedIn, se
         <span className="flex items-baseline justify-between sm:block"><Code>{c.code}</Code><span className="font-mono text-[11.5px] text-faint sm:hidden">{showCredits(c.credits)} cr</span></span>
         <span className="min-w-0">
           <button onClick={() => onOpen(c.code)} className={cn('text-left text-[13.5px] leading-snug hover:text-accent-ink hover:underline', c.untitled && 'text-faint')} aria-label={`${c.code} ${c.title}, details`}>{c.title}</button>
-          {c.genEd && <span className="mt-1 flex flex-wrap gap-1">{c.genEd.map((g) => <Badge key={g} title={data.genEd[g]}><span className="font-mono">{g}</span></Badge>)}</span>}
+          {c.genEd && <span className="mt-1 flex flex-wrap gap-1">{c.genEd.map((g) => <Badge key={g} title={`Counts for the ${g} Gen Ed`}>{data.genEd[g]}</Badge>)}</span>}
         </span>
         <span className="hidden font-mono text-[12.5px] text-soft sm:block">{c.code.match(/\d/)?.[0]}00</span>
         <span className="hidden font-mono text-[12.5px] text-soft sm:block">{showCredits(c.credits)}</span>

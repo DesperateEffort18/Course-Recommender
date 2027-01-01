@@ -2,6 +2,7 @@ import { useDraggable } from '@dnd-kit/core';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, ChevronDown, Layers2, ListFilter, Plus, Search, Target, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { filterByText } from '../lib/catalog';
 import { bucketsFor, doubleCounts } from '../lib/overlap';
 import { showCredits } from '../lib/plan';
 import type { ProgramStatus, Row } from '../lib/requirements';
@@ -96,7 +97,7 @@ function ResultCard({ result, active, doubles, plannedIn, semesters, target, pro
       <div className="mt-2 flex flex-wrap items-center gap-1">
         {doubles.length > 0 && <Badge tone="ok" icon={<Layers2 size={11} />} title={`Counts for ${doubles.join(' and ')}`}>Double-count</Badge>}
         {!doubles.length && programNames?.map((p) => <Badge key={p}>{p}</Badge>)}
-        {course.genEd?.map((g) => <Badge key={g} title={genEdNames[g]}><span className="font-mono">{g}</span></Badge>)}
+        {course.genEd?.map((g) => <Badge key={g} title={`Counts for the ${g} Gen Ed`}>{genEdNames[g]}</Badge>)}
         {when && <Badge tone="warn">{when}</Badge>}
       </div>
       {doubles.length > 0 && <p className="mt-1.5 text-[12px] text-ok">Counts for {doubles.join(' and ')}</p>}
@@ -138,6 +139,8 @@ export function SearchPanel(props: Props) {
   useEffect(() => { setShown(PAGE); setActive(-1); }, [asking, filters]);
 
   const codes = useMemo(() => [...taken, ...planned.keys()], [taken, planned]);
+  // Results leave out completed courses, so say so when one is what the student typed.
+  const done = useMemo(() => (typed.length > 2 ? filterByText([...taken].flatMap((c) => byCode.get(c) ?? []), typed).slice(0, 4) : []), [typed, taken, byCode]);
   const visible = results.slice(0, shown);
   const doubles = useMemo(
     () => new Map(visible.map((r) => [r.course.code, choices.length > 1 ? doubleCounts(bucketsFor(r.course.code, codes, choices, programs, byCode, matched)) : []])),
@@ -198,7 +201,7 @@ export function SearchPanel(props: Props) {
                   </select>
                   <select aria-label="Credits" value={filters.credits ?? ''} onChange={(e) => patch({ credits: Number(e.target.value) || undefined })} className="field !py-1.5">
                     <option value="">Any credits</option>
-                    {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n} credits</option>)}
+                    {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n} {n === 1 ? 'credit' : 'credits'}</option>)}
                   </select>
                 </div>
                 <fieldset><legend className="mb-1 font-medium">Level</legend><div className="flex flex-wrap gap-1">
@@ -206,7 +209,7 @@ export function SearchPanel(props: Props) {
                 </div></fieldset>
                 <fieldset><legend className="mb-1 font-medium">Gen Ed</legend><div className="flex flex-wrap gap-1">
                   {Object.entries(data.genEd).map(([g, name]) => (
-                    <button key={g} title={name} aria-label={`${g}, ${name}`} aria-pressed={!!filters.genEd?.includes(g)} className={chip(!!filters.genEd?.includes(g))} onClick={() => patch({ genEd: flip(filters.genEd, g) })}>{g}</button>
+                    <button key={g} title={name} aria-label={`${g}, ${name}`} aria-pressed={!!filters.genEd?.includes(g)} className={cn(chip(!!filters.genEd?.includes(g)), '!font-sans')} onClick={() => patch({ genEd: flip(filters.genEd, g) })}>{name}</button>
                   ))}
                 </div></fieldset>
                 <label className="flex items-start gap-2"><input type="checkbox" className="mt-0.5 accent-accent" checked={!!filters.readyOnly} onChange={(e) => patch({ readyOnly: e.target.checked })} /> Hide courses whose listed prerequisites I haven't taken</label>
@@ -228,6 +231,11 @@ export function SearchPanel(props: Props) {
           <div className="mb-3 flex flex-wrap gap-1.5">
             {STARTERS.map((s) => <button key={s} className="rounded-full border border-line px-2.5 py-1 text-[12px] text-soft transition-colors hover:border-faint hover:text-ink" onClick={() => setQuery(s)}>{s}</button>)}
           </div>
+        )}
+        {done.length > 0 && (
+          <p className="mb-3 flex flex-wrap items-center gap-1.5 text-[12.5px] text-soft">Already completed:
+            {done.map((c) => <button key={c.code} onClick={() => onOpen(c.code)} title={c.title} className="rounded-md border border-ok-line bg-ok-soft px-1.5 py-0.5 text-ok hover:border-ok"><Code className="!text-[11.5px]">{c.code}</Code></button>)}
+          </p>
         )}
         <p role="status" className="mb-2 text-[12px] font-medium text-faint">
           {pending ? 'Searching' : !results.length ? 'No courses match'

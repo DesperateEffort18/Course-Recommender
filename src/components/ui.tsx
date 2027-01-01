@@ -109,7 +109,7 @@ export function Sheet({ open, onClose, side, label, className, children }: {
           <motion.div
             ref={panel} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}
             className={cn('absolute inset-y-0 flex max-w-full flex-col bg-surface shadow-2xl outline-none', side === 'left' ? 'left-0' : 'right-0', className)}
-            initial={{ x: side === 'left' ? '-100%' : '100%' }} animate={{ x: 0 }} exit={{ x: side === 'left' ? '-100%' : '100%' }}
+            initial={{ x: side === 'left' ? '-100%' : '100%' }} animate={{ x: 0 }} exit={{ x: side === 'left' ? '-100%' : '100%', transition: { duration: 0.17, ease: 'easeIn' } }}
             transition={{ type: 'spring', stiffness: 420, damping: 42 }}
           >
             {children}
@@ -140,16 +140,16 @@ export const ResultBones = ({ count = 5 }: { count?: number }) => (
   </div>
 );
 
-export function Toast({ text }: { text: string }) {
+export function Toast({ text, onUndo }: { text: string; onUndo?: () => void }) {
   return (
     <div role="status" className="pointer-events-none fixed inset-x-0 bottom-5 z-50 flex justify-center px-4">
       <AnimatePresence>
         {text && (
           <motion.p
-            key={text} className="rounded-lg bg-ink px-3.5 py-2 text-[13px] font-medium text-canvas shadow-lg"
+            key={text} className="pointer-events-auto flex items-center gap-3 rounded-lg bg-ink px-3.5 py-2 text-[13px] font-medium text-canvas shadow-lg"
             initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} transition={{ duration: 0.18 }}
           >
-            {text}
+            {text}{onUndo && <button onClick={onUndo} className="-my-1 -mr-1.5 rounded-md px-1.5 py-1 font-semibold underline underline-offset-3">Undo</button>}
           </motion.p>
         )}
       </AnimatePresence>

@@ -14,6 +14,8 @@ It covers 98 majors, 62 minors and 5 associate programs, and 3,941 undergraduate
 - **Course details.** A small graph of what a course needs and what it opens up, marked as taken, planned, unlocked or locked, with a list of the requirements it fills.
 - **Combined requirements.** Add any mix of majors and minors, see what's taken, planned and left, and find courses for the gaps. Gen Eds are included.
 - **Transcript upload.** Reads a SPIRE transcript PDF, works out which courses were passed, in progress or dropped, and lets the student check the list before adding it. The file is read in the browser and never uploaded.
+- **Made for first-years.** Undecided students get a plan of Gen Eds and interests, College Writing always comes first, and every semester shows how much room is left for electives.
+- **Undo.** Every change can be undone, and the browser's Back button works as expected.
 - **All courses.** The whole catalog in one list, sorted by code, title, level, credits or season, with filters.
 - **PDF export.** Downloads the plan semester by semester, with what each course counts for, what's still open and what to check.
 - **Saved work.** Choices are remembered in the browser. They can also be saved as a backup, opened on another computer, or shared by link.

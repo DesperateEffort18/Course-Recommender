@@ -9,6 +9,7 @@ import { Badge, Bone, Button, cn, Code, Ring } from './ui';
 
 interface Props {
   statuses: ProgramStatus[];
+  wholeDegree: boolean;
   genEd: Row[];
   byCode: Map<string, Course>;
   taken: Set<string>;
@@ -107,16 +108,8 @@ function Requirement({ row, also, onFind, ...p }: { row: Row; also: (code: strin
   );
 }
 
-export function RequirementsView({ statuses, genEd, focus, onProfile, ...rest }: Props) {
+export function RequirementsView({ statuses, wholeDegree, genEd, focus, onProfile, ...rest }: Props) {
   useEffect(() => { if (focus) document.getElementById(`program-${focus}`)?.scrollIntoView({ block: 'start' }); }, [focus]);
-  if (!statuses.length)
-    return (
-      <div className="mx-auto max-w-sm px-6 py-20 text-center">
-        <h2 className="text-lg font-semibold tracking-tight">Pick a major or minor first</h2>
-        <p className="mt-1 mb-5 text-soft">Everything each one requires will show up here.</p>
-        <Button look="primary" onClick={onProfile}>Go to my profile</Button>
-      </div>
-    );
   const isTaken = (c: string) => rest.taken.has(c);
   const also = (programId: string) => (code: string) => [
     ...statuses.filter((s) => s.program.id !== programId && s.rows.some((r) => r.filled.includes(code))).map((s) => programName(s.program)),
@@ -138,6 +131,12 @@ export function RequirementsView({ statuses, genEd, focus, onProfile, ...rest }:
   const box = 'scroll-mt-4 overflow-hidden rounded-xl border border-line bg-surface';
   return (
     <div className="mx-auto grid max-w-3xl gap-4 px-4 pb-10">
+      {!statuses.length && (
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-tint-line bg-tint px-5 py-4">
+          <p className="flex-1 basis-64"><b className="font-semibold">Add a major or minor to see what it requires.</b> Until then, these are the Gen Eds every UMass student needs.</p>
+          <Button look="primary" onClick={onProfile}>Pick my programs</Button>
+        </div>
+      )}
       <p className="text-soft">Check off courses as you take them. {statuses.length > 1 && 'Programs can limit how many courses count twice, so ask your advisor about overlaps.'}</p>
       {statuses.map((s) => {
         const sections = [...new Set([...s.rows.map((r) => r.section), ...s.notes.map((n) => n.section)])];
@@ -155,7 +154,7 @@ export function RequirementsView({ statuses, genEd, focus, onProfile, ...rest }:
           </article>
         );
       })}
-      {statuses.some((s) => s.program.kind === 'Major') && (
+      {wholeDegree && (
         <article id="program-gen" className={cn(box, 'pb-4')}>
           {head(genEd, 'General Education', 'One course can cover several of these')}
           <section className="border-t border-line px-3 pt-2 pb-3">

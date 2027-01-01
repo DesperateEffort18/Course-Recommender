@@ -3,7 +3,7 @@ import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import { CircleCheck, Leaf, Layers2, Plus, Sprout, Sun, TriangleAlert, X } from 'lucide-react';
 import { memo, type ReactNode, type Ref } from 'react';
 import type { Reason } from '../lib/explain';
-import { creditRange, seasonOf, showCredits, type PlanWarning, type Semester } from '../lib/plan';
+import { creditRange, FULL_TIME, seasonOf, showCredits, type PlanWarning, type Semester } from '../lib/plan';
 import type { Course } from '../lib/types';
 import { Badge, Button, cn, Code, SPRING } from './ui';
 
@@ -77,7 +77,9 @@ function CreditBar({ credits, limit }: { credits: number; limit: number }) {
   );
 }
 
-function Column({ id, title, icon, aside, bar, footer, dragging, issues, own, children }: {
+function Column({ id, title, icon, aside, bar, footer, dragging, issues, own, slim, children }: {
+  /** Narrower, so an empty column doesn't push the plan off a phone screen. */
+  slim?: boolean;
   id: string; title: string; icon: ReactNode; aside: ReactNode; bar?: ReactNode; footer?: ReactNode;
   dragging: boolean; own: boolean; issues: PlanWarning[]; children: ReactNode;
 }) {
@@ -88,7 +90,7 @@ function Column({ id, title, icon, aside, bar, footer, dragging, issues, own, ch
     <section
       ref={setNodeRef} aria-label={title} data-column={id}
       className={cn(
-        'relative flex min-h-full w-[78vw] max-w-68 shrink-0 snap-start flex-col rounded-xl border p-2 transition-colors sm:w-64',
+        'relative flex min-h-full shrink-0 snap-start flex-col rounded-xl border p-2 transition-colors', slim ? 'w-40' : 'w-[78vw] max-w-68 sm:w-64',
         !active ? 'border-transparent bg-sunken/60' : bad ? 'border-dashed border-warn-line bg-warn-soft/40' : 'border-dashed border-ok-line bg-ok-soft/40',
         active && isOver && (bad ? 'border-solid !border-warn !bg-warn-soft' : 'border-solid !border-ok !bg-ok-soft'),
       )}
@@ -133,13 +135,16 @@ interface BoardProps {
   /** Just dropped, so it shouldn't glide from its old place. */
   dropped: string;
   onOpen: (code: string) => void;
+  /** Credits left in each semester for courses of the student's choice. */
+  room: Map<string, number>;
   onAdd: (semester: string) => void;
+  onAddTaken: () => void;
   onAddSemester: () => void;
   onRemoveSemester: (name: string) => void;
 }
 
 export function Board(props: BoardProps) {
-  const { boardRef, plan, taken, byCode, warnings, reasons, doubles, maxCredits, drag, dropped, onOpen, onAdd, onAddSemester, onRemoveSemester } = props;
+  const { boardRef, plan, taken, byCode, warnings, reasons, doubles, maxCredits, drag, dropped, onOpen, room, onAdd, onAddTaken, onAddSemester, onRemoveSemester } = props;
   const card = (code: string, from: string, issues: string[] = []) => {
     const course = byCode.get(code);
     return course && (
@@ -155,11 +160,12 @@ export function Board(props: BoardProps) {
       <LayoutGroup>
         <div className="flex min-h-full w-max items-stretch gap-3 px-4 pb-4">
           <Column
-            id={TAKEN} title="Completed" icon={<CircleCheck size={14} />} dragging={!!drag} own={drag?.from === TAKEN} issues={drag?.previews.get(TAKEN) ?? NO_WARNINGS}
+            id={TAKEN} title="Completed" slim={!taken.length} icon={<CircleCheck size={14} />} dragging={!!drag} own={drag?.from === TAKEN} issues={drag?.previews.get(TAKEN) ?? NO_WARNINGS}
             aside={`${showCredits(creditRange(taken, byCode))} cr`}
+            footer={<Button look="ghost" icon={<Plus size={14} />} className="mt-1.5 w-full !justify-start" aria-label="Add courses you've taken" onClick={onAddTaken}>Add course</Button>}
           >
             <AnimatePresence initial={false} mode="popLayout">{taken.map((c) => card(c, TAKEN))}</AnimatePresence>
-            {!taken.length && <li className="rounded-lg border border-dashed border-line px-3 py-6 text-center text-[12.5px] text-faint">Drag courses here once you finish them</li>}
+            {!taken.length && <li className="rounded-lg border border-dashed border-line px-3 py-6 text-center text-[12.5px] text-faint">Nothing yet. Add AP, IB or transfer credit here, and drag courses over as you finish them.</li>}
           </Column>
           {plan.map((s) => {
             const credits = creditRange(s.courses, byCode);
@@ -186,6 +192,14 @@ export function Board(props: BoardProps) {
                 <AnimatePresence initial={false} mode="popLayout">
                   {s.courses.map((c) => card(c, s.name, own.filter((w) => w.code === c).map((w) => w.text)))}
                 </AnimatePresence>
+                {room.has(s.name) && !drag && (
+                  <li>
+                    <button onClick={() => onAdd(s.name)} className="w-full rounded-lg border border-dashed border-faint/50 px-3 py-2.5 text-left text-[12.5px] text-soft transition-colors hover:border-accent-ink hover:text-ink">
+                      <span className="block font-medium">Room for {room.get(s.name)} elective credits</span>
+                      <span className="text-[11.5px] text-faint">{credits[0] < FULL_TIME ? `Full-time is ${FULL_TIME} or more. ` : ''}Pick something you like</span>
+                    </button>
+                  </li>
+                )}
               </Column>
             );
           })}

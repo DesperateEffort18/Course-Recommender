@@ -1,6 +1,6 @@
 import { X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { nextSemesters, semestersBetween } from '../lib/plan';
+import { bySemester, currentSemester, nextSemesters, semestersBetween } from '../lib/plan';
 import type { Choice, Course, Goals, Program } from '../lib/types';
 import { CoursePicker } from './CoursePicker';
 import { ProgramPicker } from './ProgramPicker';
@@ -33,7 +33,7 @@ interface Props {
 export function ProfileView(props: Props) {
   const { programs, choices, onChoices, courses, byCode, taken, onToggleTaken, onAddTaken, goals, onGoals, hasPlan, onBuild } = props;
   const [own, setOwn] = useState('');
-  const starts = [...new Set([...nextSemesters(new Date(), 3), goals.start])];
+  const starts = [...new Set([currentSemester(new Date()), ...nextSemesters(new Date(), 3), goals.start])].sort(bySemester);
   const finishes = semestersBetween(goals.start, `Spring ${Number(goals.start.split(' ')[1]) + 6}`);
 
   const setInterest = (name: string) =>
@@ -46,7 +46,7 @@ export function ProfileView(props: Props) {
 
   return (
     <div className="profile mx-auto w-full max-w-3xl px-4 pb-10">
-      <Part id="programs" title="What you're studying">
+      <Part id="programs" title="What you're studying" hint="Undecided? Leave this blank. You'll get a plan of Gen Eds and courses you might like, and you can add a major later.">
         <div className="grid items-start gap-5 sm:grid-cols-2">
           <ProgramPicker
             label="Majors" placeholder="Search or scroll, such as business" choices={choices} onChange={onChoices}
@@ -59,7 +59,7 @@ export function ProfileView(props: Props) {
         </div>
       </Part>
 
-      <Part id="taken" title="Courses you've taken">
+      <Part id="taken" title="Courses you've taken" hint="Just starting? Skip this, or add the UMass courses your AP, IB or transfer credit counts as.">
         <div className="grid items-start gap-5 sm:grid-cols-2">
           <CoursePicker label="Add a course" placeholder="Code or title, such as MATH 131" courses={courses} exclude={new Set(taken)} onPick={onToggleTaken} />
           <TranscriptImport byCode={byCode} taken={taken} hasPlan={hasPlan} onAdd={onAddTaken} />
@@ -108,18 +108,17 @@ export function ProfileView(props: Props) {
           </label>
           <label>Most credits per semester
             <select className="field mt-1.5 font-normal" value={goals.maxCredits} onChange={(e) => onGoals({ ...goals, maxCredits: Number(e.target.value) })}>
-              {[12, 13, 14, 15, 16, 17, 18, 19, 20].map((n) => <option key={n}>{n}</option>)}
+              {[12, 13, 14, 15, 16, 17, 18, 19, 20].map((n) => <option key={n} value={n}>{n}{n === 12 ? ' (full-time minimum)' : n === 15 ? ' (about 4 years)' : ''}</option>)}
             </select>
           </label>
         </div>
       </Part>
 
-      <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <Button look="primary" className="!h-10 !px-5 !text-sm" disabled={!choices.length} onClick={onBuild}>{hasPlan ? 'Rebuild my plan' : 'Build my plan'}</Button>
+      <div className={cn('mt-6 flex flex-wrap items-center gap-x-4 gap-y-2', !hasPlan && 'sticky bottom-0 z-20 -mx-4 border-t border-line bg-canvas/95 px-4 py-3 backdrop-blur')}>
+        <Button look="primary" className="!h-10 !px-5 !text-sm" onClick={onBuild}>{hasPlan ? 'Rebuild my plan' : 'Build my plan'}</Button>
         <p className="text-[13px] text-soft">
-          {!choices.length ? 'Pick at least one major or minor first.'
-            : hasPlan ? 'Courses you added or moved yourself stay where they are.'
-            : `Covers ${semestersBetween(goals.start, goals.finish).length} semesters. You can change every course afterwards.`}
+          {hasPlan ? 'Courses you added or moved yourself stay where they are.'
+            : `${choices.length ? '' : 'No major picked, so this starts with Gen Eds. '}You can change every course afterwards.`}
         </p>
       </div>
       <div className="mt-8"><Part id="saved" title="Your saved work">{props.children}</Part></div>

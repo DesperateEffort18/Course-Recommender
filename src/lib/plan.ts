@@ -16,16 +16,39 @@ export interface PlanWarning {
 }
 
 export function nextSemesters(from: Date, count: number): string[] {
-  // January to July is spring, so the next one to plan is fall.
-  let year = from.getFullYear();
-  let fall = from.getMonth() < 7;
-  if (!fall) year++;
+  // Spring classes start at the end of January and fall classes in early September, so both
+  // can still be planned in the month before.
+  const month = from.getMonth();
+  let year = from.getFullYear() + (month > 7 ? 1 : 0);
+  let fall = month > 0 && month < 8;
   return Array.from({ length: count }, () => {
     const name = `${fall ? 'Fall' : 'Spring'} ${year}`;
     if (fall) year++;
     fall = !fall;
     return name;
   });
+}
+
+/** The semester that's running, or the next one during a break. Anything earlier is over. */
+export const currentSemester = (from: Date): string =>
+  from.getMonth() > 7 ? `Fall ${from.getFullYear()}` : from.getMonth() > 4 ? nextSemesters(from, 1)[0] : `Spring ${from.getFullYear()}`;
+
+/** A full-time load. Fewer credits than this can affect aid and housing. */
+export const FULL_TIME = 12;
+export const DEGREE_CREDITS = 120;
+
+/** Credits each semester still has for courses the student picks freely, up to what the degree needs. */
+export function electiveRoom(plan: Semester[], taken: string[], byCode: Map<string, Course>, maxCredits: number): Map<string, number> {
+  const loads = plan.map((s) => creditRange(s.courses, byCode)[0]);
+  const planned = loads.reduce((a, b) => a + b, 0);
+  let left = DEGREE_CREDITS - creditRange(taken, byCode)[0] - planned;
+  const usual = Math.min(maxCredits, Math.max(15, Math.ceil((planned + Math.max(0, left)) / Math.max(1, plan.length))));
+  return new Map(plan.flatMap((s, i) => {
+    const room = Math.min(usual - loads[i], left);
+    if (room < 3) return [];
+    left -= room;
+    return [[s.name, room] as const];
+  }));
 }
 
 export const seasonOf = (semester: string) => semester.split(' ')[0];

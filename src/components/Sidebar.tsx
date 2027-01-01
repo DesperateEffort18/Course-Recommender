@@ -13,6 +13,8 @@ interface Props {
   taken: string[];
   credits: { taken: number; planned: number };
   goals: Goals;
+  /** Whether to track Gen Eds and the 120 credits of a bachelor's degree. */
+  wholeDegree: boolean;
   onProgram: (id: string) => void;
   onProfile: (section: string) => void;
 }
@@ -45,9 +47,8 @@ function Fact({ icon: Icon, name, value, collapsed, onClick }: { icon: LucideIco
   );
 }
 
-export function Sidebar({ collapsed, onCollapse, statuses, genEd, taken, credits, goals, onProgram, onProfile }: Props) {
+export function Sidebar({ collapsed, onCollapse, statuses, genEd, taken, credits, goals, wholeDegree, onProgram, onProfile }: Props) {
   const isTaken = (c: string) => taken.includes(c);
-  const major = statuses.some((s) => s.program.kind === 'Major');
   const heading = (text: string) => !collapsed && <h2 className="px-2 pb-1 text-[11.5px] font-semibold text-faint">{text}</h2>;
   const rows = (list: Row[]): [number, number, number] => {
     const [filled, need] = progress(list);
@@ -72,11 +73,11 @@ export function Sidebar({ collapsed, onCollapse, statuses, genEd, taken, credits
             const ring = rows(s.rows);
             return <Item key={s.program.id} ring={ring} name={programName(s.program)} detail={say(ring)} collapsed={collapsed} onClick={() => onProgram(s.program.id)} />;
           })}
-          {major && (() => {
+          {wholeDegree && (() => {
             const ring = rows(genEd);
             return <Item ring={ring} name="General Education" detail={say(ring)} collapsed={collapsed} onClick={() => onProgram('gen')} />;
           })()}
-          {major && (
+          {wholeDegree && (
             <Item
               ring={[credits.taken, credits.taken + credits.planned, 120]} name="Degree credits" collapsed={collapsed}
               detail={`${credits.taken} earned, ${credits.planned} planned of 120`} onClick={() => onProfile('timeline')}
@@ -90,7 +91,7 @@ export function Sidebar({ collapsed, onCollapse, statuses, genEd, taken, credits
       <section>
         {heading('About you')}
         <ul>
-          <Fact icon={ListChecks} name="Courses taken" value={taken.length ? `${taken.length} courses` : 'Upload a transcript or add them'} collapsed={collapsed} onClick={() => onProfile('taken')} />
+          <Fact icon={ListChecks} name="Courses taken" value={taken.length ? `${taken.length} ${taken.length === 1 ? 'course' : 'courses'}` : 'Upload a transcript or add them'} collapsed={collapsed} onClick={() => onProfile('taken')} />
           <Fact icon={Heart} name="Interests" value={goals.interests.join(', ') || 'None yet'} collapsed={collapsed} onClick={() => onProfile('interests')} />
           <Fact icon={CalendarRange} name="Timeline" value={`${goals.start} to ${goals.finish}, up to ${goals.maxCredits} credits`} collapsed={collapsed} onClick={() => onProfile('timeline')} />
         </ul>
