@@ -15,6 +15,7 @@ import { SaveWork } from './components/SaveWork';
 import { SearchModal } from './components/SearchModal';
 import { Sidebar } from './components/Sidebar';
 import { Bone, Button, CloseButton, cn, ResultBones, Sheet, SPRING, Toast, useMedia, Drop, Expand } from './components/ui';
+import { countStep } from './lib/analytics';
 import { programName } from './lib/explain';
 import { creditRange, previewMove, showCredits, type PlanWarning } from './lib/plan';
 import { CourseSearch, type Filters, type Result } from './lib/search';
@@ -175,6 +176,7 @@ function Workspace({ data, programs: programList, search }: { data: CatalogData;
 
   const share = async () => {
     const url = p.shareUrl();
+    countStep('copied-share-link');
     try {
       await navigator.clipboard.writeText(url);
       setToast('Link copied');
@@ -184,16 +186,17 @@ function Workspace({ data, programs: programList, search }: { data: CatalogData;
   };
   const savePdf = () => {
     setToast('Making your PDF');
-    p.exportPdf().then((name) => setToast(`Downloaded ${name}`), () => setToast('The PDF couldn\u2019t be made. Check your connection and try again.'));
+    p.exportPdf().then((name) => { setToast(`Downloaded ${name}`); countStep('downloaded-pdf'); }, () => setToast('The PDF couldn\u2019t be made. Check your connection and try again.'));
   };
   const build = () => {
     setDropped('');
     const first = !planned.size;
     p.build();
+    countStep('built-plan');
     go('plan');
     setToast(first ? 'Your plan is ready. Drag a course to move it, or open it for details.' : 'Plan updated', !first);
   };
-  const tryExample = () => { p.tryExample(); setToast(''); go('plan'); };
+  const tryExample = () => { p.tryExample(); countStep('tried-example'); setToast(''); go('plan'); };
   const startOwn = () => { p.startOver(); go('profile'); };
 
   const sidebar = (sheet: boolean) => (
@@ -267,7 +270,7 @@ function Workspace({ data, programs: programList, search }: { data: CatalogData;
         <Expand open={!!p.shared}>
           {p.shared && <div role="status" className="flex flex-wrap items-center gap-3 border-b border-line bg-surface px-6 py-3">
             <p className="flex-1 basis-80 text-[13px]">This link contains a shared plan with {p.shared.plan.reduce((n, s) => n + s.courses.length, 0)} courses. Opening it replaces the plan and programs saved in this browser.</p>
-            <Button look="primary" onClick={() => { p.openShared(); go('plan'); }}>Open shared plan</Button>
+            <Button look="primary" onClick={() => { p.openShared(); countStep('opened-shared-plan'); go('plan'); }}>Open shared plan</Button>
             <Button onClick={p.dismissShared}>Keep mine</Button>
           </div>}
         </Expand>
@@ -334,7 +337,7 @@ function Workspace({ data, programs: programList, search }: { data: CatalogData;
                     <p className="mx-auto max-w-2xl px-6 pb-8 text-[12px] text-soft">
                       Student project, not affiliated with UMass Amherst. Courses and requirements come from the{' '}
                       <a href="https://catalog.umass.edu/undergradguide/2026-2027/default.html" target="_blank" rel="noreferrer">{data.edition} Guide to Undergraduate Programs</a>,
-                      CICS course pages and the registrar's Gen Ed list, collected {data.built}. Your choices stay on your device. Check SPIRE and your advisor before registering.
+                      CICS course pages and the registrar's Gen Ed list, collected {data.built}. Your choices stay on your device. Visits are counted without cookies. Check SPIRE and your advisor before registering.
                     </p>
                   </>
                 )}

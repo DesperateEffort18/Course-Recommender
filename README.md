@@ -19,6 +19,7 @@ It covers 98 majors, 62 minors and 5 associate programs, and 3,941 undergraduate
 - **All courses.** The whole catalog in one list, sorted by code, title, level, credits or season, with filters.
 - **PDF export.** Downloads the plan semester by semester, with what each course counts for, what's still open and what to check.
 - **Saved work.** Choices are remembered in the browser. They can also be saved as a backup, opened on another computer, or shared by link.
+- **Private visit counts.** Vercel Web Analytics counts visits and a few steps, such as building a plan, without cookies. Programs, courses and searches are never sent.
 
 ## Does the search work?
 
