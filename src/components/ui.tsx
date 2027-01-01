@@ -7,10 +7,10 @@ export const cn = (...names: (string | false | null | undefined)[]) => names.fil
 export const SPRING = { type: 'spring', stiffness: 480, damping: 40 } as const;
 
 const BUTTONS = {
-  primary: 'bg-accent text-white hover:bg-accent-hover disabled:bg-sunken disabled:text-faint',
-  outline: 'border border-line bg-surface text-ink hover:bg-sunken disabled:text-faint',
+  primary: 'bg-accent text-white hover:bg-accent-hover disabled:bg-sunken disabled:text-soft',
+  outline: 'border border-line bg-surface text-ink hover:bg-sunken disabled:text-soft',
   ghost: 'text-soft hover:bg-sunken hover:text-ink disabled:opacity-50',
-  link: 'text-accent-ink underline-offset-3 hover:underline !p-0 !h-auto',
+  link: 'text-ink underline decoration-edge underline-offset-3 hover:decoration-ink !p-0 !h-auto',
 };
 
 export function Button({ look = 'outline', icon, className, children, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { look?: keyof typeof BUTTONS; icon?: ReactNode }) {
@@ -28,15 +28,13 @@ export function Button({ look = 'outline', icon, className, children, ...rest }:
 }
 
 const TONES = {
-  plain: 'border-line bg-sunken text-soft',
-  accent: 'border-tint-line bg-tint text-accent-ink',
-  ok: 'border-ok-line bg-ok-soft text-ok',
-  warn: 'border-warn-line bg-warn-soft text-warn',
+  plain: 'bg-sunken text-body',
+  warn: 'bg-warn-soft text-warn',
 };
 
 export function Badge({ tone = 'plain', icon, title, children }: { tone?: keyof typeof TONES; icon?: ReactNode; title?: string; children: ReactNode }) {
   return (
-    <span title={title} className={cn('inline-flex items-center gap-1 rounded-md border px-1.5 py-px text-[11px] leading-4 font-medium', TONES[tone])}>
+    <span title={title} className={cn('inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] leading-4 font-medium', TONES[tone])}>
       {icon}{children}
     </span>
   );
@@ -45,6 +43,17 @@ export function Badge({ tone = 'plain', icon, title, children }: { tone?: keyof 
 export const Code = ({ children, className }: { children: ReactNode; className?: string }) => (
   <span className={cn('font-mono text-[12.5px] font-semibold tracking-tight', className)}>{children}</span>
 );
+
+/** What's finished in maroon, and what the plan would add in gray. */
+export function Bar({ taken, filled, need, label }: { taken: number; filled: number; need: number; label: string }) {
+  const width = (n: number) => `${need ? Math.min(100, (100 * n) / need) : 0}%`;
+  return (
+    <span className="relative block h-1.5 overflow-hidden rounded-full bg-sunken" role="img" aria-label={label}>
+      <motion.span className="absolute inset-y-0 left-0 rounded-full bg-edge/35" initial={false} animate={{ width: width(filled) }} transition={SPRING} />
+      <motion.span className="absolute inset-y-0 left-0 rounded-full bg-bar" initial={false} animate={{ width: width(taken) }} transition={SPRING} />
+    </span>
+  );
+}
 
 /** Two arcs: what's finished, and what the plan would add. */
 export function Ring({ taken, filled, need, size = 44, label }: { taken: number; filled: number; need: number; size?: number; label: string }) {
@@ -60,8 +69,8 @@ export function Ring({ taken, filled, need, size = 44, label }: { taken: number;
     <span className="relative grid shrink-0 place-items-center" style={{ width: size, height: size }} role="img" aria-label={label}>
       <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={4} stroke="var(--sunken)" />
-        {arc(filled, 'color-mix(in srgb, var(--accent-ink) 32%, var(--surface))')}
-        {arc(taken, 'var(--accent-ink)')}
+        {arc(filled, 'color-mix(in srgb, var(--edge) 35%, var(--surface))')}
+        {arc(taken, 'var(--bar)')}
       </svg>
       <span className="absolute font-mono text-[10.5px] font-semibold" aria-hidden="true">{Math.round(100 * share(taken))}%</span>
     </span>
@@ -70,10 +79,11 @@ export function Ring({ taken, filled, need, size = 44, label }: { taken: number;
 
 const FOCUSABLE = 'a[href], button:not(:disabled), input:not(:disabled):not([hidden]), select, textarea, summary, [tabindex="0"]';
 
-/** A panel that slides over the page from one side. Keeps focus inside while it's open. */
+/** A panel over the page: sliding in from a side, or floating in the middle. Keeps focus inside while it's open. */
 export function Sheet({ open, onClose, side, label, className, children }: {
-  open: boolean; onClose: () => void; side: 'left' | 'right'; label: string; className?: string; children: ReactNode;
+  open: boolean; onClose: () => void; side: 'left' | 'right' | 'center'; label: string; className?: string; children: ReactNode;
 }) {
+  const away = side === 'center' ? { opacity: 0, y: -12, scale: 0.98 } : { x: side === 'left' ? '-100%' : '100%' };
   const panel = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
@@ -108,8 +118,12 @@ export function Sheet({ open, onClose, side, label, className, children }: {
           />
           <motion.div
             ref={panel} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}
-            className={cn('absolute inset-y-0 flex max-w-full flex-col bg-surface shadow-2xl outline-none', side === 'left' ? 'left-0' : 'right-0', className)}
-            initial={{ x: side === 'left' ? '-100%' : '100%' }} animate={{ x: 0 }} exit={{ x: side === 'left' ? '-100%' : '100%', transition: { duration: 0.17, ease: 'easeIn' } }}
+            className={cn(
+              'absolute flex max-w-full flex-col bg-surface shadow-2xl outline-none',
+              side === 'center' ? 'inset-0 overflow-hidden sm:inset-x-0 sm:top-[12vh] sm:bottom-auto sm:mx-auto sm:max-h-[72vh] sm:max-w-xl sm:rounded-2xl sm:border sm:border-line' : side === 'left' ? 'inset-y-0 left-0' : 'inset-y-0 right-0',
+              className,
+            )}
+            initial={away} animate={side === 'center' ? { opacity: 1, y: 0, scale: 1 } : { x: 0 }} exit={{ ...away, transition: { duration: 0.15, ease: 'easeIn' } }}
             transition={{ type: 'spring', stiffness: 420, damping: 42 }}
           >
             {children}

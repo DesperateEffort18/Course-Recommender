@@ -49,7 +49,7 @@ export function SaveWork({ isEmpty, hasCourses, onPdf, onSave, onRead, onOpen }:
   return (
     <div className="save">
       <p className="mb-3 text-soft">Download your plan as a PDF to read, print or bring to your advisor.</p>
-      <Button look="primary" icon={<FileText size={14} />} disabled={!hasCourses} onClick={onPdf}>Download plan (PDF)</Button>
+      <Button icon={<FileText size={14} />} disabled={!hasCourses} onClick={onPdf}>Download plan (PDF)</Button>
       <p className="mt-5 mb-3 text-soft">
         {remembers
           ? 'This browser remembers your choices when you close the page. Moving to another computer or browser? Save a backup here and open it there.'

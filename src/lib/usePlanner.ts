@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { explainPlan, programName } from './explain';
 import { linkCourses } from './graph';
-import { bucketsFor, doubleCounts } from './overlap';
+import { bucketsFor } from './overlap';
 import type { PdfCourse } from './planPdf';
 import { bySemester, checkPlan, creditRange, currentSemester, decodePlan, DEGREE_CREDITS, electiveRoom, encodePlan, moveCourse, nextSemesters, readChoices, semestersBetween, showCredits, type Semester } from './plan';
 import { buildPlan, candidates } from './planner';
@@ -129,7 +129,6 @@ export function usePlanner(data: CatalogData, programList: Program[], search: Co
     (code: string) => bucketsFor(code, codes, choices, programs, byCode, matched),
     [codes, choices, programs, byCode, matched],
   );
-  const doubles = useMemo(() => new Map(codes.map((c) => [c, doubleCounts(buckets(c))])), [codes, buckets]);
 
   const setTakenCourse = useCallback((code: string, done: boolean) => {
     setTaken((old) => (done ? (old.includes(code) ? old : [...old, code]) : old.filter((c) => c !== code)));
@@ -267,7 +266,7 @@ export function usePlanner(data: CatalogData, programList: Program[], search: Co
   return {
     data, byCode, programs, programList, links, search, vectorsReady,
     choices, setChoices, taken, takenSet, goals, setGoals, board, planned, codes, removed, report, shared,
-    matched, statuses, genEd, listedIn, subjects, reasons, warnings, buckets, doubles,
+    matched, statuses, genEd, listedIn, subjects, reasons, warnings, buckets,
     wholeDegree, room, freeLeft, finished, example, undo, canUndo: past.length > 0, step,
     stale: !!basis && planned.size > 0 && basis !== signature(choices, goals),
     move: (code: string, to: string) => { remember(); move(code, to); },

@@ -1,5 +1,5 @@
-import { X } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { ChevronDown, X } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { bySemester, currentSemester, nextSemesters, semestersBetween } from '../lib/plan';
 import type { Choice, Course, Goals, Program } from '../lib/types';
 import { CoursePicker } from './CoursePicker';
@@ -26,13 +26,41 @@ interface Props {
   onGoals: (goals: Goals) => void;
   hasPlan: boolean;
   onBuild: () => void;
-  /** Shown after the build button. */
+  /** The part to open when the student came here for it. */
+  focus: string;
+  /** Saving and sharing, in the last part. */
   children?: ReactNode;
 }
 
+/** One part of the profile. Closed, it's a single line that says what's in it. */
+function Part({ id, title, summary, open, onToggle, children }: { id: string; title: string; summary: string; open: boolean; onToggle: () => void; children: ReactNode }) {
+  return (
+    <section id={`profile-${id}`} className="scroll-mt-4">
+      <h3>
+        <button onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-4 rounded-xl px-6 py-5 text-left">
+          <span className="shrink-0 text-sm font-semibold text-ink">{title}</span>
+          <span className={cn('ml-auto truncate text-[13px] text-soft', open && 'invisible')}>{summary}</span>
+          <ChevronDown size={16} className={cn('shrink-0 text-soft transition-transform', open && 'rotate-180')} />
+        </button>
+      </h3>
+      {open && <div className="px-6 pb-6">{children}</div>}
+    </section>
+  );
+}
+
 export function ProfileView(props: Props) {
-  const { programs, choices, onChoices, courses, byCode, taken, onToggleTaken, onAddTaken, goals, onGoals, hasPlan, onBuild } = props;
+  const { programs, choices, onChoices, courses, byCode, taken, onToggleTaken, onAddTaken, goals, onGoals, hasPlan, onBuild, focus } = props;
   const [own, setOwn] = useState('');
+  const [opened, setOpened] = useState<Set<string>>(new Set([focus || 'programs']));
+  useEffect(() => {
+    if (!focus) return;
+    setOpened((old) => new Set([...old, focus]));
+    setTimeout(() => document.getElementById(`profile-${focus}`)?.scrollIntoView({ block: 'start' }), 0);
+  }, [focus]);
+  const part = (id: string) => ({
+    id, open: opened.has(id),
+    onToggle: () => setOpened((old) => { const next = new Set(old); if (!next.delete(id)) next.add(id); return next; }),
+  });
   const starts = [...new Set([currentSemester(new Date()), ...nextSemesters(new Date(), 3), goals.start])].sort(bySemester);
   const finishes = semestersBetween(goals.start, `Spring ${Number(goals.start.split(' ')[1]) + 6}`);
 
@@ -43,93 +71,82 @@ export function ProfileView(props: Props) {
     if (names.length) onGoals({ ...goals, interests: [...goals.interests, ...names] });
     setOwn('');
   };
+  const names = choices.flatMap((c) => programs.find((p) => p.id === c.id)?.name ?? []);
 
   return (
-    <div className="profile mx-auto w-full max-w-3xl px-4 pb-10">
-      <Part id="programs" title="What you're studying" hint="Undecided? Leave this blank. You'll get a plan of Gen Eds and courses you might like, and you can add a major later.">
-        <div className="grid items-start gap-5 sm:grid-cols-2">
-          <ProgramPicker
-            label="Majors" placeholder="Search or scroll, such as business" choices={choices} onChange={onChoices}
-            programs={programs.filter((p) => p.kind !== 'Minor')}
-          />
-          <ProgramPicker
-            label="Minors" placeholder="Search or scroll" choices={choices} onChange={onChoices}
-            programs={programs.filter((p) => p.kind === 'Minor')}
-          />
-        </div>
-      </Part>
+    <div className="profile mx-auto w-full max-w-2xl px-6 pb-8">
+      <div className="divide-y divide-line rounded-xl border border-line bg-surface">
+        <Part {...part('programs')} title="Majors and minors" summary={names.join(', ') || 'Undecided'}>
+          <div className="grid items-start gap-6 sm:grid-cols-2">
+            <ProgramPicker label="Majors" placeholder="Search or scroll" choices={choices} onChange={onChoices} programs={programs.filter((p) => p.kind !== 'Minor')} />
+            <ProgramPicker label="Minors" placeholder="Search or scroll" choices={choices} onChange={onChoices} programs={programs.filter((p) => p.kind === 'Minor')} />
+          </div>
+          {!choices.length && <p className="mt-4 text-[13px] text-soft">Undecided? Leave this blank to start with Gen Eds.</p>}
+        </Part>
 
-      <Part id="taken" title="Courses you've taken" hint="Just starting? Skip this, or add the UMass courses your AP, IB or transfer credit counts as.">
-        <div className="grid items-start gap-5 sm:grid-cols-2">
-          <CoursePicker label="Add a course" placeholder="Code or title, such as MATH 131" courses={courses} exclude={new Set(taken)} onPick={onToggleTaken} />
-          <TranscriptImport byCode={byCode} taken={taken} hasPlan={hasPlan} onAdd={onAddTaken} />
-        </div>
-        {taken.length > 0 && (
-          <ul className="chips mt-4 flex flex-wrap gap-1.5" aria-label="Courses taken">
-            {taken.map((c) => (
-              <li key={c}>
-                <button onClick={() => onToggleTaken(c)} aria-label={`Remove ${c}`} title={byCode.get(c)?.title} className="inline-flex items-center gap-1 rounded-md border border-ok-line bg-ok-soft px-2 py-1 text-ok hover:border-ok">
-                  <Code className="!text-[11.5px]">{c}</Code><X size={12} />
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Part>
+        <Part {...part('taken')} title="Courses taken" summary={taken.length ? `${taken.length} ${taken.length === 1 ? 'course' : 'courses'}` : 'None yet'}>
+          <div className="grid items-start gap-6 sm:grid-cols-2">
+            <CoursePicker label="Add a course" placeholder="Code or title" courses={courses} exclude={new Set(taken)} onPick={onToggleTaken} />
+            <TranscriptImport byCode={byCode} taken={taken} hasPlan={hasPlan} onAdd={onAddTaken} />
+          </div>
+          {taken.length > 0 ? (
+            <ul className="chips mt-5 flex flex-wrap gap-2" aria-label="Courses taken">
+              {taken.map((c) => (
+                <li key={c}>
+                  <button onClick={() => onToggleTaken(c)} aria-label={`Remove ${c}`} title={byCode.get(c)?.title} className="inline-flex items-center gap-1.5 rounded-full bg-sunken px-3 py-1 text-body hover:text-ink">
+                    <Code className="!text-[12px]">{c}</Code><X size={12} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="mt-4 text-[13px] text-soft">For AP, IB or transfer credit, add the UMass courses it counts as.</p>}
+        </Part>
 
-      <Part id="interests" title="What you like" hint="Your plan uses these to choose electives and Gen Eds.">
-        <div className="flex flex-wrap gap-1.5">
-          {[...IDEAS, ...goals.interests.filter((i) => !IDEAS.includes(i))].map((name) => {
-            const on = goals.interests.includes(name);
-            return <button key={name} aria-pressed={on} onClick={() => setInterest(name)} className={cn('rounded-full border px-3 py-1 text-[13px] transition-colors', on ? 'border-accent bg-accent text-white' : 'border-line bg-surface text-soft hover:border-faint hover:text-ink')}>{name}</button>;
-          })}
-        </div>
-        <form className="mt-4 flex max-w-md items-center gap-2" onSubmit={(e) => { e.preventDefault(); addOwn(); }}>
-          <input id="own" aria-label="Another interest" className="field" value={own} placeholder="Something else, such as disease outbreaks" onChange={(e) => setOwn(e.target.value)} />
-          <Button type="submit" className="!h-9" disabled={!own.trim()}>Add</Button>
-        </form>
-      </Part>
+        <Part {...part('interests')} title="Interests" summary={goals.interests.join(', ') || 'None yet'}>
+          <p className="mb-4 text-[13px] text-soft">Used to choose your electives and Gen Eds.</p>
+          <div className="flex flex-wrap gap-2">
+            {[...IDEAS, ...goals.interests.filter((i) => !IDEAS.includes(i))].map((name) => {
+              const on = goals.interests.includes(name);
+              return <button key={name} aria-pressed={on} onClick={() => setInterest(name)} className={cn('rounded-full px-3 py-1 text-[13px] transition-colors', on ? 'bg-ink text-canvas' : 'bg-sunken text-body hover:text-ink')}>{name}</button>;
+            })}
+          </div>
+          <form className="mt-5 flex max-w-sm items-center gap-2" onSubmit={(e) => { e.preventDefault(); addOwn(); }}>
+            <input id="own" aria-label="Another interest" className="field" value={own} placeholder="Something else" onChange={(e) => setOwn(e.target.value)} />
+            <Button type="submit" className="!h-9" disabled={!own.trim()}>Add</Button>
+          </form>
+        </Part>
 
-      <Part id="timeline" title="Your timeline">
-        <div className="grid gap-4 text-[13px] font-medium sm:grid-cols-3">
-          <label>First semester to plan
-            <select className="field mt-1.5 font-normal" value={goals.start} onChange={(e) => {
-              const start = e.target.value;
-              const last = semestersBetween(start, goals.finish).length ? goals.finish : start;
-              onGoals({ ...goals, start, finish: last });
-            }}>
-              {starts.map((s) => <option key={s}>{s}</option>)}
-            </select>
-          </label>
-          <label>Last semester
-            <select className="field mt-1.5 font-normal" value={goals.finish} onChange={(e) => onGoals({ ...goals, finish: e.target.value })}>
-              {finishes.map((s) => <option key={s}>{s}</option>)}
-            </select>
-          </label>
-          <label>Most credits per semester
-            <select className="field mt-1.5 font-normal" value={goals.maxCredits} onChange={(e) => onGoals({ ...goals, maxCredits: Number(e.target.value) })}>
-              {[12, 13, 14, 15, 16, 17, 18, 19, 20].map((n) => <option key={n} value={n}>{n}{n === 12 ? ' (full-time minimum)' : n === 15 ? ' (about 4 years)' : ''}</option>)}
-            </select>
-          </label>
-        </div>
-      </Part>
+        <Part {...part('timeline')} title="Timeline" summary={`${goals.start} to ${goals.finish}`}>
+          <div className="grid gap-6 text-[13px] font-medium sm:grid-cols-3">
+            <label>First semester
+              <select className="field mt-1.5 font-normal" value={goals.start} onChange={(e) => {
+                const start = e.target.value;
+                const last = semestersBetween(start, goals.finish).length ? goals.finish : start;
+                onGoals({ ...goals, start, finish: last });
+              }}>
+                {starts.map((s) => <option key={s}>{s}</option>)}
+              </select>
+            </label>
+            <label>Last semester
+              <select className="field mt-1.5 font-normal" value={goals.finish} onChange={(e) => onGoals({ ...goals, finish: e.target.value })}>
+                {finishes.map((s) => <option key={s}>{s}</option>)}
+              </select>
+            </label>
+            <label>Most credits each
+              <select className="field mt-1.5 font-normal" value={goals.maxCredits} onChange={(e) => onGoals({ ...goals, maxCredits: Number(e.target.value) })}>
+                {[12, 13, 14, 15, 16, 17, 18, 19, 20].map((n) => <option key={n} value={n}>{n}{n === 12 ? ' (full-time minimum)' : n === 15 ? ' (about 4 years)' : ''}</option>)}
+              </select>
+            </label>
+          </div>
+        </Part>
 
-      <div className={cn('mt-6 flex flex-wrap items-center gap-x-4 gap-y-2', !hasPlan && 'sticky bottom-0 z-20 -mx-4 border-t border-line bg-canvas/95 px-4 py-3 backdrop-blur')}>
-        <Button look="primary" className="!h-10 !px-5 !text-sm" onClick={onBuild}>{hasPlan ? 'Rebuild my plan' : 'Build my plan'}</Button>
-        <p className="text-[13px] text-soft">
-          {hasPlan ? 'Courses you added or moved yourself stay where they are.'
-            : `${choices.length ? '' : 'No major picked, so this starts with Gen Eds. '}You can change every course afterwards.`}
-        </p>
+        <Part {...part('saved')} title="Save and print" summary="PDF or backup file">{props.children}</Part>
       </div>
-      <div className="mt-8"><Part id="saved" title="Your saved work">{props.children}</Part></div>
+
+      <div className="sticky bottom-0 mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 bg-canvas py-4">
+        <Button look="primary" className="!h-10 !px-5 !text-sm" onClick={onBuild}>{hasPlan ? 'Rebuild my plan' : 'Build my plan'}</Button>
+        <p className="text-[13px] text-soft max-sm:hidden">{hasPlan ? 'Courses you added or moved stay where they are.' : 'You can change everything afterwards.'}</p>
+      </div>
     </div>
   );
 }
-
-const Part = ({ id, title, hint, children }: { id: string; title: string; hint?: string; children: ReactNode }) => (
-  <section id={`profile-${id}`} className="scroll-mt-4 border-b border-line py-6 first:pt-0">
-    <h2 className="mb-3 text-[15px] font-semibold tracking-tight">{title}</h2>
-    {hint && <p className="-mt-2 mb-3 text-soft">{hint}</p>}
-    {children}
-  </section>
-);

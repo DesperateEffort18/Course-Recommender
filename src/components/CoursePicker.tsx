@@ -72,7 +72,7 @@ export function CoursePicker({ label, courses, exclude, placeholder, onPick }: P
               id={`${id}-${i}`}
               role="option"
               aria-selected={i === active}
-              className={cn('rounded-lg px-2.5 py-1.5 text-[13px]', i === active && 'bg-tint text-accent-ink')}
+              className={cn('rounded-lg px-2.5 py-1.5 text-[13px]', i === active && 'bg-sunken text-ink')}
               onMouseDown={(e) => {
                 e.preventDefault();
                 pick(c);

@@ -8,9 +8,9 @@ It covers 98 majors, 62 minors and 5 associate programs, and 3,941 undergraduate
 
 ## Features
 
-- **Semester board.** Drag courses between semesters, or from the search panel. While you drag, every semester shows whether the move breaks a prerequisite, a fall-only or spring-only course, or your credit limit. It works with a mouse, touch or the keyboard.
+- **Semester board.** Drag courses between semesters, and click one for its details. While you drag, every semester shows whether the move breaks a prerequisite, a fall-only or spring-only course, or your credit limit. It works with a mouse, touch or the keyboard.
 - **A recommended plan.** Fills each requirement, picks electives and Gen Eds that match your interests, prefers courses that count twice, and orders everything by prerequisites, season and level. Rebuilding keeps the courses you placed and avoids the ones you removed.
-- **Search by meaning.** Press Cmd+K or Ctrl+K and describe an interest. Each result has a match score that opens into its keyword and meaning parts, and a badge when it counts for two programs.
+- **Search by meaning.** Press Cmd+K or Ctrl+K and describe an interest. Open a result to see its match score split into keyword and meaning parts, and which requirements it fills.
 - **Course details.** A small graph of what a course needs and what it opens up, marked as taken, planned, unlocked or locked, with a list of the requirements it fills.
 - **Combined requirements.** Add any mix of majors and minors, see what's taken, planned and left, and find courses for the gaps. Gen Eds are included.
 - **Transcript upload.** Reads a SPIRE transcript PDF, works out which courses were passed, in progress or dropped, and lets the student check the list before adding it. The file is read in the browser and never uploaded.
@@ -62,7 +62,8 @@ can run on the student's device for free. The tradeoff is that they know words, 
 
 ## Interface
 
-`src/App.tsx` lays out three zones: programs and progress on the left, the board in the middle, search on the right.
+`src/App.tsx` lays out two zones: degree progress on the left and the semester board beside it. Search floats over them, and everything
+about a course beyond its code, title and credits is in a drawer that opens when you click it.
 `src/lib/usePlanner.ts` holds the student's choices and everything worked out from them. The parts that decide things have no
 React in them and are tested on their own: `previewMove` in `plan.ts` (what a move would break), `overlap.ts` (which
 requirements a course fills) and `graph.ts` (the prerequisite graph).

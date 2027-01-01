@@ -74,7 +74,7 @@ export function ProgramPicker({ label, hint, placeholder, programs, choices, onC
           <div id={`${id}-list`} role="listbox" aria-label={label} className="absolute inset-x-0 z-30 mt-1 overflow-y-auto rounded-xl border border-line bg-surface p-1 shadow-xl max-h-80">
             {groups.map(([school, list]) => (
               <div key={school} role="group" aria-label={school || undefined}>
-                {school && <p className="sticky -top-1 bg-surface px-2.5 pt-2.5 pb-1 text-[11.5px] font-semibold text-faint" aria-hidden="true">{school}</p>}
+                {school && <p className="sticky -top-1 bg-surface px-2.5 pt-2.5 pb-1 text-[11.5px] font-semibold text-soft" aria-hidden="true">{school}</p>}
                 {list.map((p) => {
                   const i = options.indexOf(p);
                   return (
@@ -83,7 +83,7 @@ export function ProgramPicker({ label, hint, placeholder, programs, choices, onC
                       id={`${id}-${i}`}
                       role="option"
                       aria-selected={i === active}
-                      className={cn('rounded-lg px-2.5 py-1.5 text-[13px]', i === active && 'bg-tint text-accent-ink')}
+                      className={cn('rounded-lg px-2.5 py-1.5 text-[13px]', i === active && 'bg-sunken text-ink')}
                       onMouseDown={(e) => { e.preventDefault(); add(p); }}
                       onMouseMove={() => setActive(i)}
                     >

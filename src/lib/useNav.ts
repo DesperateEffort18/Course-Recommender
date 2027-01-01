@@ -5,7 +5,7 @@ export interface Nav {
   view: View;
   /** Courses opened one from another, so Back works. The last one is showing. */
   trail: string[];
-  /** The full-screen search on phones. */
+  /** Whether the course search is open. */
   finding: boolean;
 }
 

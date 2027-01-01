@@ -4,19 +4,21 @@ import { useMemo, useState } from 'react';
 import type { Reason } from '../lib/explain';
 import { courseGraph, type GraphNode, type Links, type NodeState } from '../lib/graph';
 import { doubleCounts, type Bucket } from '../lib/overlap';
+import type { Result } from '../lib/search';
 import { showCredits, type Semester } from '../lib/plan';
 import type { Course } from '../lib/types';
 import { TAKEN } from './Board';
+import { Match } from './Match';
 import { Badge, Button, CloseButton, cn, Code } from './ui';
 
 const LOOKS: Record<NodeState, { icon: LucideIcon; text: string; style: string }> = {
-  this: { icon: Circle, text: 'This course', style: 'border-accent bg-accent text-white' },
-  taken: { icon: Check, text: 'Taken', style: 'border-ok-line bg-ok-soft text-ok' },
-  planned: { icon: Clock, text: 'Planned', style: 'border-faint/60 bg-surface text-ink' },
+  this: { icon: Circle, text: 'This course', style: 'border-ink bg-ink text-canvas' },
+  taken: { icon: Check, text: 'Taken', style: 'border-line bg-sunken text-body' },
+  planned: { icon: Clock, text: 'Planned', style: 'border-edge/60 bg-surface text-ink' },
   late: { icon: TriangleAlert, text: 'Out of order', style: 'border-warn-line bg-warn-soft text-warn' },
   needed: { icon: CircleDashed, text: 'Not planned', style: 'border-warn-line bg-warn-soft text-warn' },
-  open: { icon: LockOpen, text: 'Unlocked', style: 'border-ok-line bg-surface text-ok' },
-  locked: { icon: Lock, text: 'Locked', style: 'border-dashed border-line bg-sunken text-faint' },
+  open: { icon: LockOpen, text: 'Unlocked', style: 'border-line bg-surface text-body' },
+  locked: { icon: Lock, text: 'Locked', style: 'border-dashed border-line bg-sunken text-soft' },
 };
 const W = 116, H = 46, GAP_X = 10, GAP_Y = 10, BETWEEN = 34, PER_ROW = 4, WIDTH = PER_ROW * W + (PER_ROW + 1) * GAP_X;
 
@@ -53,7 +55,7 @@ function PrereqGraph({ code, layers, edges, planned, byCode, onOpen }: ReturnTyp
               return (
                 <motion.path
                   key={`${e.from}>${e.to}`} d={`M${x1} ${y1} C${x1} ${mid} ${x2} ${mid} ${x2} ${y2}${tail}`} fill="none" strokeWidth={1.5}
-                  stroke={lit ? 'var(--ok)' : 'var(--faint)'} strokeOpacity={lit ? 0.7 : 0.4} strokeDasharray={e.usual ? '4 4' : undefined}
+                  stroke={lit ? 'var(--soft)' : 'var(--edge)'} strokeOpacity={lit ? 0.9 : 0.5} strokeDasharray={e.usual ? '4 4' : undefined}
                   initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.12 }}
                 />
               );
@@ -77,7 +79,7 @@ function PrereqGraph({ code, layers, edges, planned, byCode, onOpen }: ReturnTyp
         </div>
       </div>
       {after.length > 8 && <Button look="link" className="mt-3" onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${after.length} courses it leads to`}</Button>}
-      <p className="mt-3 text-[12px] text-faint">
+      <p className="mt-3 text-[12px] text-soft">
         {[layers[0], layers[1]].some((l) => l.some((n) => n.instead.length)) && '+ means another course would also do. '}
         {edges.some((e) => e.usual) && 'Dashed lines show the usual order, which the guide doesn\u2019t state as a rule. '}
         {after.some((n) => n.state === 'locked') && 'Locked courses need more than this one.'}
@@ -87,6 +89,8 @@ function PrereqGraph({ code, layers, edges, planned, byCode, onOpen }: ReturnTyp
 }
 
 interface Props {
+  /** The search result it was opened from, to explain the match. */
+  result?: Result;
   course: Course;
   byCode: Map<string, Course>;
   links: Links;
@@ -108,12 +112,23 @@ interface Props {
   onSwap: (from: string, to: string) => void;
 }
 
+/** A long description starts out short. */
+function About({ text }: { text: string }) {
+  const [all, setAll] = useState(text.length < 320);
+  return (
+    <>
+      <p className={cn('text-body', !all && 'line-clamp-4')}>{text}</p>
+      {!all && <Button look="link" className="mt-1" onClick={() => setAll(true)}>Read more</Button>}
+    </>
+  );
+}
+
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <section className="border-t border-line px-5 py-5"><h3 className="mb-3 text-[13px] font-semibold">{title}</h3>{children}</section>
+  <section className="border-t border-line px-6 py-6"><h3 className="mb-3 text-[13px] font-semibold">{title}</h3>{children}</section>
 );
 
 export function CourseDrawer(props: Props) {
-  const { course, byCode, links, taken, plan, planned, buckets, reasons, issues, swaps, genEdNames, semesters, hasPrograms, canGoBack, onBack, onClose, onOpen, onMove, onSwap } = props;
+  const { result, course, byCode, links, taken, plan, planned, buckets, reasons, issues, swaps, genEdNames, semesters, hasPrograms, canGoBack, onBack, onClose, onOpen, onMove, onSwap } = props;
   const { code } = course;
   const graph = useMemo(
     () => courseGraph(code, byCode, links, taken, new Map(plan.flatMap((s, i) => s.courses.map((c) => [c, i] as const)))),
@@ -126,20 +141,20 @@ export function CourseDrawer(props: Props) {
   const season = course.offered?.length ? `Listed for ${course.offered.at(-1)}` : course.terms?.length ? `Usually ${course.terms.join(' and ').toLowerCase()}` : undefined;
   return (
     <>
-      <header className="flex items-center gap-1 border-b border-line py-2.5 pr-3 pl-5">
+      <header className="flex items-center gap-1 border-b border-line py-3 pr-3 pl-6">
         {canGoBack && <Button look="ghost" className="-ml-2" icon={<ArrowLeft size={16} />} aria-label="Back to the previous course" onClick={onBack} />}
         <Code className="!text-[14px]">{code}</Code>
-        <span className="ml-2 font-mono text-[12px] text-faint">{showCredits(course.credits)} credits</span>
+        <span className="ml-2 font-mono text-[12px] text-soft">{showCredits(course.credits)} credits</span>
         <span className="ml-auto" /><CloseButton onClick={onClose} />
       </header>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={code} className="flex-1 overflow-y-auto" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }}>
-          <div className="px-5 py-5">
+          <div className="p-6">
             <h2 className="text-lg leading-snug font-semibold tracking-tight text-balance">{course.title}</h2>
             <div className="mt-2 flex flex-wrap gap-1.5">
-              {doubles.length > 0 && <Badge tone="ok">Double-count</Badge>}
-              {season && <Badge tone={course.terms?.length === 1 ? 'warn' : 'plain'}>{season}</Badge>}
-              {course.genEd?.map((g) => <Badge key={g}><span className="font-mono">{g}</span> {genEdNames[g]}</Badge>)}
+              {doubles.length > 0 && <Badge>Double-count</Badge>}
+              {season && <Badge>{season}</Badge>}
+              {course.genEd?.map((g) => <Badge key={g}>{genEdNames[g]}</Badge>)}
             </div>
             {issues.map((t) => <p key={t} className="mt-3 flex gap-2 rounded-lg border border-warn-line bg-warn-soft px-3 py-2 text-[13px] font-medium text-warn"><TriangleAlert size={14} className="mt-0.5 shrink-0" />{code} {t}</p>)}
             {reasons.length > 0 && <p className="mt-3 text-[13px] text-soft">{reasons.map((r) => r.text).join('. ')}.</p>}
@@ -153,6 +168,14 @@ export function CourseDrawer(props: Props) {
             </div>
           </div>
 
+          <Section title="About">
+            <About key={code} text={description ?? 'The guide doesn\u2019t publish a description for this course.'} />
+            {course.instructor && <p className="mt-2 text-soft">Taught by {course.instructor}.</p>}
+            <p className="mt-3"><a href={course.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[13px] font-medium">Open the official page <ExternalLink size={13} /></a></p>
+          </Section>
+
+          {result?.match && <Section title="Match with your search"><Match result={result} /></Section>}
+
           <Section title="Prerequisites and what it opens up">
             {linked ? <PrereqGraph key={code} code={code} {...graph} planned={planned} byCode={byCode} onOpen={onOpen} /> : <p className="text-soft">Nothing in the guide links this course to others.</p>}
             {course.prereq ? <p className="mt-3 rounded-lg bg-sunken px-3 py-2 text-[12.5px] text-soft"><b className="font-medium text-ink">Official wording:</b> {course.prereq}</p>
@@ -164,14 +187,14 @@ export function CourseDrawer(props: Props) {
               <ul className="grid gap-2">
                 {buckets.map((b) => (
                   <li key={b.key} className="flex gap-2.5">
-                    {b.state === 'counts' ? <CircleCheck size={16} className="mt-0.5 shrink-0 text-ok" /> : <CircleDashed size={16} className="mt-0.5 shrink-0 text-faint" />}
-                    <span className={cn('flex-1 leading-snug', b.state === 'full' && 'text-soft')}><span className="block text-[12px] text-faint">{b.owner}</span>{b.label}</span>
-                    <span><Badge tone={b.state === 'counts' ? 'ok' : 'plain'}>{b.state === 'counts' ? 'Counts' : 'Already filled'}</Badge></span>
+                    {b.state === 'counts' ? <CircleCheck size={16} className="mt-0.5 shrink-0 text-body" /> : <CircleDashed size={16} className="mt-0.5 shrink-0 text-soft" />}
+                    <span className={cn('flex-1 leading-snug', b.state === 'full' && 'text-soft')}><span className="block text-[12px] text-soft">{b.owner}</span>{b.label}</span>
+                    <span><Badge>{b.state === 'counts' ? 'Counts' : 'Already filled'}</Badge></span>
                   </li>
                 ))}
               </ul>
             ) : <p className="text-soft">{hasPrograms ? 'It doesn\u2019t fill a listed requirement, but it can count as a free elective.' : 'Add a major or minor to see what it counts for.'}</p>}
-            {doubles.length > 0 && <p className="mt-3 text-[12px] text-faint">Programs can limit how many courses count twice, so check with your advisor.</p>}
+            {doubles.length > 0 && <p className="mt-3 text-[12px] text-soft">Programs can limit how many courses count twice, so check with your advisor.</p>}
           </Section>
 
           {swaps.length > 0 && (
@@ -183,12 +206,6 @@ export function CourseDrawer(props: Props) {
               </ul>
             </Section>
           )}
-
-          <Section title="About">
-            <p className="text-soft">{description ?? 'The guide doesn\u2019t publish a description for this course.'}</p>
-            {course.instructor && <p className="mt-2 text-soft">Taught by {course.instructor}.</p>}
-            <p className="mt-3"><a href={course.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[13px] font-medium">Open the official page <ExternalLink size={13} /></a></p>
-          </Section>
         </motion.div>
       </AnimatePresence>
     </>
