@@ -1,7 +1,8 @@
+import { AnimatePresence } from 'framer-motion';
 import { useId, useMemo, useState } from 'react';
 import { bySchool, findPrograms, searchTip } from '../lib/programs';
 import type { Choice, Program } from '../lib/types';
-import { CloseButton, cn } from './ui';
+import { CloseButton, cn, Collapse, Drop, Expand } from './ui';
 
 interface Props {
   label: string;
@@ -69,57 +70,57 @@ export function ProgramPicker({ label, hint, placeholder, programs, choices, onC
             e.preventDefault();
           }}
         />
-        {open && tip && <p className="mt-1.5 text-[12.5px] text-soft">{tip}</p>}
-        {open && options.length > 0 && (
-          <div id={`${id}-list`} role="listbox" aria-label={label} className="absolute inset-x-0 z-30 mt-1 overflow-y-auto rounded-xl border border-line bg-surface p-1 shadow-xl max-h-80">
-            {groups.map(([school, list]) => (
-              <div key={school} role="group" aria-label={school || undefined}>
-                {school && <p className="sticky -top-1 bg-surface px-2.5 pt-2.5 pb-1 text-[11.5px] font-semibold text-soft" aria-hidden="true">{school}</p>}
-                {list.map((p) => {
-                  const i = options.indexOf(p);
-                  return (
-                    <div
-                      key={p.id}
-                      id={`${id}-${i}`}
-                      role="option"
-                      aria-selected={i === active}
-                      className={cn('rounded-lg px-2.5 py-1.5 text-[13px]', i === active && 'bg-sunken text-ink')}
-                      onMouseDown={(e) => { e.preventDefault(); add(p); }}
-                      onMouseMove={() => setActive(i)}
-                    >
-                      {p.name}
-                    </div>
-                  );
-                })}
-              </div>
-            ))}
-          </div>
-        )}
-        {open && !options.length && <p className="mt-1.5 text-[13px] text-soft">Nothing matches “{text}”. Clear the box to see the full list.</p>}
+        <Expand open={open && !!tip} className="pt-1.5 text-[12.5px] text-soft">{tip}</Expand>
+        <Drop open={open && options.length > 0} className="inset-x-0" inner={{ id: `${id}-list`, role: 'listbox', 'aria-label': label, className: 'max-h-80 overflow-y-auto' }}>
+          {groups.map(([school, list]) => (
+            <div key={school} role="group" aria-label={school || undefined}>
+              {school && <p className="sticky -top-1 bg-surface px-2.5 pt-2.5 pb-1 text-[11.5px] font-semibold text-soft" aria-hidden="true">{school}</p>}
+              {list.map((p) => {
+                const i = options.indexOf(p);
+                return (
+                  <div
+                    key={p.id}
+                    id={`${id}-${i}`}
+                    role="option"
+                    aria-selected={i === active}
+                    className={cn('rounded-lg px-2.5 py-1.5 text-[13px]', i === active && 'bg-sunken text-ink')}
+                    onMouseDown={(e) => { e.preventDefault(); add(p); }}
+                    onMouseMove={() => setActive(i)}
+                  >
+                    {p.name}
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+        </Drop>
+        <Expand open={open && !options.length} className="pt-1.5 text-[13px] text-soft">Nothing matches “{text}”. Clear the box to see the full list.</Expand>
       </div>
-      {picked.length > 0 && (
-        <ul className="picked mt-2.5 grid gap-1.5">
+      <ul className="picked">
+        <AnimatePresence initial={false}>
           {picked.map((c) => {
             const p = programs.find((x) => x.id === c.id)!;
             return (
-              <li key={c.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-line bg-surface py-1 pr-1 pl-3 text-[13px] font-medium">
-                <span className="mr-auto">{p.name}{p.kind === 'Associate' && ' (associate)'}</span>
-                {p.options && (
-                  <select
-                    className="h-8 max-w-full rounded-md border border-line bg-surface px-2 text-[12.5px] font-normal"
-                    aria-label={`Degree or concentration for ${p.name}`}
-                    value={c.option}
-                    onChange={(e) => onChange(choices.map((x) => (x.id === c.id ? { ...x, option: Number(e.target.value) } : x)))}
-                  >
-                    {p.options.map((o, i) => <option key={o} value={i}>{o}</option>)}
-                  </select>
-                )}
-                <CloseButton label={`Remove ${p.name}`} onClick={() => onChange(choices.filter((x) => x.id !== c.id))} />
-              </li>
+              <Collapse as="li" key={c.id} className="pt-2">
+                <div className="flex flex-wrap items-center gap-2 rounded-lg border border-line bg-surface py-1 pr-1 pl-3 text-[13px] font-medium">
+                  <span className="mr-auto">{p.name}{p.kind === 'Associate' && ' (associate)'}</span>
+                  {p.options && (
+                    <select
+                      className="h-8 max-w-full rounded-md border border-line bg-surface px-2 text-[12.5px] font-normal"
+                      aria-label={`Degree or concentration for ${p.name}`}
+                      value={c.option}
+                      onChange={(e) => onChange(choices.map((x) => (x.id === c.id ? { ...x, option: Number(e.target.value) } : x)))}
+                    >
+                      {p.options.map((o, i) => <option key={o} value={i}>{o}</option>)}
+                    </select>
+                  )}
+                  <CloseButton label={`Remove ${p.name}`} onClick={() => onChange(choices.filter((x) => x.id !== c.id))} />
+                </div>
+              </Collapse>
             );
           })}
-        </ul>
-      )}
+        </AnimatePresence>
+      </ul>
     </div>
   );
 }

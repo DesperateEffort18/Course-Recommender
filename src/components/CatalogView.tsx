@@ -4,7 +4,7 @@ import { filterByText, sortCourses, type SortKey } from '../lib/catalog';
 import { showCredits } from '../lib/plan';
 import { passes, type Filters } from '../lib/search';
 import type { CatalogData, Course } from '../lib/types';
-import { Button, cn, Code } from './ui';
+import { Button, cn, Code, Expand } from './ui';
 
 export interface CatalogState {
   text: string;
@@ -88,8 +88,8 @@ export function CatalogView({ data, state, onState, taken, planned, listedIn, se
         </div>
         <Button className="!h-9" icon={<ListFilter size={14} />} aria-expanded={filtering} onClick={() => setFiltering(!filtering)}>Filters{count > 0 && ` (${count})`}</Button>
       </div>
-      {filtering && (
-        <div className="mt-3 grid grid-cols-2 items-center gap-3 rounded-xl border border-line bg-surface p-4 text-[13px] sm:grid-cols-3">
+      <Expand open={filtering} className="pt-3">
+        <div className="grid grid-cols-2 items-center gap-3 rounded-xl border border-line bg-surface p-4 text-[13px] sm:grid-cols-3">
           <select aria-label="Subject" className="field" value={filters.subject ?? ''} onChange={(e) => narrow({ subject: e.target.value || undefined })}>
             <option value="">All subjects</option>
             {Object.entries(data.subjects).sort((a, b) => a[1].localeCompare(b[1])).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
@@ -114,7 +114,7 @@ export function CatalogView({ data, state, onState, taken, planned, listedIn, se
           </select>
           {listedIn.size > 0 && <label className="flex items-center gap-2"><input type="checkbox" className="size-4 accent-ink" checked={mine} onChange={(e) => patch({ mine: e.target.checked })} /> Named in my programs</label>}
         </div>
-      )}
+      </Expand>
       <div className="mt-4 mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] text-soft">
         <span role="status">{list.length.toLocaleString()} {list.length === 1 ? 'course' : 'courses'}</span>
         {(state.text || count > 0) && <Button look="link" onClick={() => patch({ text: '', filters: {}, mine: false })}>Clear</Button>}

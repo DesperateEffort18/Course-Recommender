@@ -1,8 +1,9 @@
+import { AnimatePresence } from 'framer-motion';
 import { PanelLeftClose, PanelLeftOpen, Plus } from 'lucide-react';
 import { programName } from '../lib/explain';
 import { DEGREE_CREDITS } from '../lib/plan';
 import { progress, type ProgramStatus, type Row } from '../lib/requirements';
-import { Bar, Button, cn, Ring } from './ui';
+import { Bar, Button, cn, Collapse, Ring } from './ui';
 
 interface Props {
   collapsed: boolean;
@@ -24,7 +25,7 @@ function Item({ count, name, unit = '', collapsed, onClick }: { count: Count; na
   const { taken, filled, need } = count;
   const detail = need ? `${taken} of ${need}${unit} done, ${Math.max(0, filled - taken)} planned` : 'No published course list';
   return (
-    <li>
+    <Collapse as="li">
       <button onClick={onClick} title={collapsed ? `${name}: ${detail}` : detail} className={cn('w-full rounded-lg text-left transition-colors hover:bg-sunken', collapsed ? 'grid place-items-center p-1.5' : 'px-2 py-2.5')}>
         {collapsed ? <Ring {...count} size={40} label={`${name}: ${detail}`} /> : (
           <>
@@ -36,7 +37,7 @@ function Item({ count, name, unit = '', collapsed, onClick }: { count: Count; na
           </>
         )}
       </button>
-    </li>
+    </Collapse>
   );
 }
 
@@ -58,14 +59,16 @@ export function Sidebar({ collapsed, onCollapse, statuses, genEd, taken, credits
         )}
       </div>
       <ul className="grid gap-1">
-        {wholeDegree && (
-          <Item
-            count={{ taken: credits.taken, filled: credits.taken + credits.planned, need: DEGREE_CREDITS }} unit=" credits" name="Credits" collapsed={collapsed}
-            onClick={() => onProfile('timeline')}
-          />
-        )}
-        {statuses.map((s) => <Item key={s.program.id} count={count(s.rows)} name={programName(s.program)} collapsed={collapsed} onClick={() => onProgram(s.program.id)} />)}
-        {wholeDegree && <Item count={count(genEd)} name="General Education" collapsed={collapsed} onClick={() => onProgram('gen')} />}
+        <AnimatePresence initial={false}>
+          {wholeDegree && (
+            <Item
+              key="credits" count={{ taken: credits.taken, filled: credits.taken + credits.planned, need: DEGREE_CREDITS }} unit=" credits" name="Credits" collapsed={collapsed}
+              onClick={() => onProfile('timeline')}
+            />
+          )}
+          {statuses.map((s) => <Item key={s.program.id} count={count(s.rows)} name={programName(s.program)} collapsed={collapsed} onClick={() => onProgram(s.program.id)} />)}
+          {wholeDegree && <Item key="gen" count={count(genEd)} name="General Education" collapsed={collapsed} onClick={() => onProgram('gen')} />}
+        </AnimatePresence>
       </ul>
       <Button look="ghost" icon={<Plus size={14} />} className={cn('mt-2', collapsed ? 'mx-auto' : 'w-full !justify-start !px-2')} aria-label="Add a major or minor" onClick={() => onProfile('programs')}>
         {collapsed ? null : 'Add a major or minor'}

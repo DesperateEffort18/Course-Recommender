@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Download, FileText, FolderOpen } from 'lucide-react';
 import { browserRemembers, type Saved } from '../lib/saveFile';
-import { Button } from './ui';
+import { Button, Expand } from './ui';
 
 interface Props {
   isEmpty: boolean;
@@ -60,13 +60,13 @@ export function SaveWork({ isEmpty, hasCourses, onPdf, onSave, onRead, onOpen }:
         <Button icon={<FolderOpen size={14} />} onClick={() => input.current?.click()}>Open a backup</Button>
         <input ref={input} type="file" accept=".json,application/json" hidden aria-label="Saved file" onChange={(e) => read(e.target.files?.[0])} />
       </div>
-      <p className="found mt-2.5 text-[13px] font-medium" role="status">{message}</p>
-      {waiting && (
-        <div className="mt-2.5 flex flex-wrap gap-2">
+      <div className="found text-[13px] font-medium" role="status"><Expand open={!!message} className="pt-2.5">{message}</Expand></div>
+      <Expand open={!!waiting} className="pt-2.5">
+        {waiting && <div className="flex flex-wrap gap-2">
           <Button look="primary" onClick={() => { onOpen(waiting); setWaiting(null); setMessage('Opened your backup.'); }}>Replace with this backup</Button>
           <Button onClick={() => { setWaiting(null); setMessage(''); }}>Keep what I have</Button>
-        </div>
-      )}
+        </div>}
+      </Expand>
     </div>
   );
 }

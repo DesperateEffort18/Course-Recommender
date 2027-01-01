@@ -9,7 +9,7 @@ import { showCredits, type Semester } from '../lib/plan';
 import type { Course } from '../lib/types';
 import { TAKEN } from './Board';
 import { Match } from './Match';
-import { Badge, Button, CloseButton, cn, Code } from './ui';
+import { Badge, Button, CloseButton, cn, Code, Collapse, EASE, Expand } from './ui';
 
 const LOOKS: Record<NodeState, { icon: LucideIcon; text: string; style: string }> = {
   this: { icon: Circle, text: 'This course', style: 'border-ink bg-ink text-canvas' },
@@ -43,7 +43,7 @@ function PrereqGraph({ code, layers, edges, planned, byCode, onOpen }: ReturnTyp
   return (
     <div>
       <div className="overflow-x-auto">
-        <div className="relative mx-auto" style={{ width: WIDTH, height }}>
+        <motion.div className="relative mx-auto overflow-hidden" style={{ width: WIDTH }} initial={false} animate={{ height }} transition={EASE}>
           <svg width={WIDTH} height={height} className="absolute inset-0" aria-hidden="true">
             {edges.map((e) => {
               const a = at.get(e.from), b = at.get(e.to);
@@ -76,7 +76,7 @@ function PrereqGraph({ code, layers, edges, planned, byCode, onOpen }: ReturnTyp
               </motion.button>
             );
           })}
-        </div>
+        </motion.div>
       </div>
       {after.length > 8 && <Button look="link" className="mt-3" onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${after.length} courses it leads to`}</Button>}
       <p className="mt-3 text-[12px] text-soft">
@@ -117,8 +117,9 @@ function About({ text }: { text: string }) {
   const [all, setAll] = useState(text.length < 320);
   return (
     <>
-      <p className={cn('text-body', !all && 'line-clamp-4')}>{text}</p>
-      {!all && <Button look="link" className="mt-1" onClick={() => setAll(true)}>Read more</Button>}
+      {/* Four lines of 21px until it's opened. */}
+      <motion.div className="overflow-hidden" initial={false} animate={{ height: all ? 'auto' : 84 }} transition={EASE}><p className={cn('text-body', !all && 'line-clamp-4')}>{text}</p></motion.div>
+      <Expand open={!all} className="pt-1"><Button look="link" onClick={() => setAll(true)}>Read more</Button></Expand>
     </>
   );
 }
@@ -156,7 +157,9 @@ export function CourseDrawer(props: Props) {
               {season && <Badge>{season}</Badge>}
               {course.genEd?.map((g) => <Badge key={g}>{genEdNames[g]}</Badge>)}
             </div>
-            {issues.map((t) => <p key={t} className="mt-3 flex gap-2 rounded-lg border border-warn-line bg-warn-soft px-3 py-2 text-[13px] font-medium text-warn"><TriangleAlert size={14} className="mt-0.5 shrink-0" />{code} {t}</p>)}
+            <AnimatePresence initial={false}>
+              {issues.map((t) => <Collapse key={t} className="pt-3"><p className="flex gap-2 rounded-lg border border-warn-line bg-warn-soft px-3 py-2 text-[13px] font-medium text-warn"><TriangleAlert size={14} className="mt-0.5 shrink-0" />{code} {t}</p></Collapse>)}
+            </AnimatePresence>
             {reasons.length > 0 && <p className="mt-3 text-[13px] text-soft">{reasons.map((r) => r.text).join('. ')}.</p>}
             <div className="mt-4 flex flex-wrap gap-2">
               <select aria-label={`Where ${code} goes`} value={place} onChange={(e) => onMove(code, e.target.value)} className="h-9 min-w-44 flex-1 rounded-lg border border-line bg-surface px-2.5 text-[13px] font-medium">

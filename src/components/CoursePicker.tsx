@@ -1,6 +1,6 @@
 import { useId, useMemo, useState } from 'react';
 import type { Course } from '../lib/types';
-import { cn, Code } from './ui';
+import { cn, Code, Drop } from './ui';
 
 interface Props {
   label: string;
@@ -64,26 +64,24 @@ export function CoursePicker({ label, courses, exclude, placeholder, onPick }: P
           e.preventDefault();
         }}
       />
-      {options.length > 0 && (
-        <ul id={`${id}-list`} role="listbox" aria-label={label} className="absolute inset-x-0 z-30 mt-1 overflow-y-auto rounded-xl border border-line bg-surface p-1 shadow-xl">
-          {options.map((c, i) => (
-            <li
-              key={c.code}
-              id={`${id}-${i}`}
-              role="option"
-              aria-selected={i === active}
-              className={cn('rounded-lg px-2.5 py-1.5 text-[13px]', i === active && 'bg-sunken text-ink')}
-              onMouseDown={(e) => {
-                e.preventDefault();
-                pick(c);
-              }}
-              onMouseEnter={() => setActive(i)}
-            >
-              <Code>{c.code}</Code> {c.title}
-            </li>
-          ))}
-        </ul>
-      )}
+      <Drop open={options.length > 0} className="inset-x-0" inner={{ id: `${id}-list`, role: 'listbox', 'aria-label': label }}>
+        {options.map((c, i) => (
+          <div
+            key={c.code}
+            id={`${id}-${i}`}
+            role="option"
+            aria-selected={i === active}
+            className={cn('rounded-lg px-2.5 py-1.5 text-[13px]', i === active && 'bg-sunken text-ink')}
+            onMouseDown={(e) => {
+              e.preventDefault();
+              pick(c);
+            }}
+            onMouseEnter={() => setActive(i)}
+          >
+            <Code>{c.code}</Code> {c.title}
+          </div>
+        ))}
+      </Drop>
     </div>
   );
 }

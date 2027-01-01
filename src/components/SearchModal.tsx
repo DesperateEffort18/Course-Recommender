@@ -4,7 +4,7 @@ import { filterByText } from '../lib/catalog';
 import { showCredits } from '../lib/plan';
 import type { CourseSearch, Filters, Result } from '../lib/search';
 import type { CatalogData, Course } from '../lib/types';
-import { Badge, Button, CloseButton, cn, Code, ResultBones } from './ui';
+import { Badge, Button, CloseButton, cn, Code, Expand, ResultBones } from './ui';
 
 const LEVELS = [100, 200, 300, 400, 500];
 const STARTERS = ['Climate change', 'Starting a business', 'How the brain works', 'Criminal justice'];
@@ -94,7 +94,7 @@ export function SearchModal(props: Props) {
         <CloseButton onClick={onClose} label="Close course search" />
       </div>
 
-      {filtering && (
+      <Expand open={filtering}>
         <div className="grid grid-cols-2 gap-2 border-b border-line p-4 text-[13px]">
           <select aria-label="Subject" value={filters.subject ?? ''} onChange={(e) => patch({ subject: e.target.value || undefined })} className="field">
             <option value="">All subjects</option>
@@ -121,7 +121,7 @@ export function SearchModal(props: Props) {
           <label className="flex items-center gap-2"><input type="checkbox" className="size-4 accent-ink" checked={!!filters.readyOnly} onChange={(e) => patch({ readyOnly: e.target.checked || undefined })} /> I have the prerequisites</label>
           {count > 0 && <Button look="link" className="justify-self-start" onClick={() => setFilters({ requirement: filters.requirement })}>Clear filters</Button>}
         </div>
-      )}
+      </Expand>
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 pt-3 pb-2 text-[12.5px] text-soft">
         <p role="status" className="min-w-0 flex-1 basis-40">

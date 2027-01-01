@@ -1,10 +1,11 @@
-import { ChevronDown, ChevronRight, Search } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Search } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { programName } from '../lib/explain';
 import { IN_MAJOR, progress, type ProgramStatus, type Row } from '../lib/requirements';
 import type { Course, PageLine } from '../lib/types';
 import { load } from '../lib/usePlanner';
-import { Badge, Bar, Bone, Button, cn, Code } from './ui';
+import { Badge, Bar, Bone, Button, Chevron, Code, Disclosure, Expand, GLIDE, reveal } from './ui';
 
 interface Props {
   statuses: ProgramStatus[];
@@ -25,12 +26,6 @@ type LineProps = Pick<Props, 'byCode' | 'taken' | 'planned' | 'onToggleTaken' | 
 let pages: Promise<Record<string, PageLine[]>> | undefined;
 const loadPages = () => (pages ??= load<Record<string, PageLine[]>>('pages').catch((e) => { pages = undefined; throw e; }));
 
-const Summary = ({ children }: { children: React.ReactNode }) => (
-  <summary className="flex w-fit list-none items-center gap-1 text-[12.5px] font-medium text-ink [&::-webkit-details-marker]:hidden">
-    <ChevronRight size={13} className="transition-transform [[open]>summary>&]:rotate-90" />{children}
-  </summary>
-);
-
 function OfficialText({ page, url }: { page: string; url: string }) {
   const [lines, setLines] = useState<PageLine[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -39,15 +34,14 @@ function OfficialText({ page, url }: { page: string; url: string }) {
     loadPages().then((p) => setLines(p[page] ?? []), () => setFailed(true));
   };
   return (
-    <details className="official border-t border-line px-6 py-4" onToggle={(e) => e.currentTarget.open && !lines && open()}>
-      <Summary>Official wording</Summary>
-      <div className="mt-3 grid gap-2 text-[13px] text-soft">
+    <Disclosure label="Official wording" className="official border-t border-line px-6 py-4" onOpen={() => !lines && open()}>
+      <div className="pt-3 text-[13px] text-soft">
         <p><a href={url} target="_blank" rel="noreferrer">Open this page in the UMass guide</a></p>
-        {failed && <p>The text didn't load. Close and reopen this section to try again.</p>}
-        {!lines && !failed && <><Bone className="h-4 w-3/4" /><Bone className="h-4 w-1/2" /></>}
-        {lines?.map((line, i) => (line.h ? <h4 key={i} className="mt-2 font-semibold text-ink">{line.t}</h4> : <p key={i}>{line.t}</p>))}
+        <Expand open={failed} className="pt-2">The text didn't load. Close and reopen this section to try again.</Expand>
+        <Expand open={!lines && !failed} className="pt-2"><Bone className="h-4 w-3/4" /><Bone className="mt-2 h-4 w-1/2" /></Expand>
+        <Expand open={!!lines}>{lines?.map((line, i) => (line.h ? <h4 key={i} className="mt-4 font-semibold text-ink">{line.t}</h4> : <p key={i} className="mt-2">{line.t}</p>))}</Expand>
       </div>
-    </details>
+    </Disclosure>
   );
 }
 
@@ -56,14 +50,14 @@ function CourseLine({ code, ...p }: { code: string } & LineProps) {
   const taken = p.taken.has(code);
   const semester = p.planned.get(code);
   return (
-    <li className="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-sunken">
+    <motion.li {...GLIDE} className="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-sunken">
       <input type="checkbox" checked={taken} onChange={() => p.onToggleTaken(code)} aria-label={`I took ${code}`} className="size-4 shrink-0 accent-ink" />
       <button onClick={() => p.onOpen(code)} className="flex min-w-0 flex-1 items-baseline gap-3 text-left max-sm:flex-col max-sm:gap-0">
         <Code className="shrink-0">{code}</Code>
         <span className="max-w-full min-w-0 truncate text-[13px] text-soft">{course?.title}</span>
       </button>
       {taken ? <Badge>Taken</Badge> : semester && <Badge>{semester}</Badge>}
-    </li>
+    </motion.li>
   );
 }
 
@@ -84,7 +78,7 @@ function Requirement({ row, onFind, ...p }: { row: Row; onFind: Props['onFind'] 
   const inMajor = 'gen' in row.rule && IN_MAJOR.has(row.rule.gen[0]);
   const lines = (codes: string[]) => <ul>{codes.map((c) => <CourseLine key={c} code={c} {...p} />)}</ul>;
   return (
-    <li className="py-2">
+    <motion.li {...GLIDE} className="py-2">
       <p className="flex items-start justify-between gap-3 px-2 py-1 text-[13px] font-medium text-ink">
         <span>{row.label}</span>
         <Badge>
@@ -94,13 +88,12 @@ function Requirement({ row, onFind, ...p }: { row: Row; onFind: Props['onFind'] 
       {row.filled.length > 0 && lines(row.filled)}
       {left > 0 && others.length > 0 && others.length <= 4 && lines(others)}
       {others.length > 0 && (left === 0 || others.length > 4) && (
-        <details className="px-2 py-1">
-          <Summary>{left ? `See ${others.length} options` : `${others.length} other ${others.length === 1 ? 'option' : 'options'}`}</Summary>
-          <div className="-mx-2 mt-1">{lines(others)}</div>
-        </details>
+        <Disclosure className="px-2 py-1" label={left ? `See ${others.length} options` : `${others.length} other ${others.length === 1 ? 'option' : 'options'}`}>
+          <div className="-mx-2 pt-1">{lines(others)}</div>
+        </Disclosure>
       )}
       {left > 0 && !inMajor && (!list || list.length > 4) && <Button look="ghost" icon={<Search size={13} />} className="!px-2 !text-ink" onClick={() => onFind(row)}>Find a course that fits</Button>}
-    </li>
+    </motion.li>
   );
 }
 
@@ -109,7 +102,7 @@ export function RequirementsView({ statuses, wholeDegree, genEd, focus, onProfil
   useEffect(() => {
     if (!focus) return;
     setOpened((old) => new Set([...old, focus]));
-    setTimeout(() => document.getElementById(`program-${focus}`)?.scrollIntoView({ block: 'start' }), 0);
+    return reveal(`program-${focus}`);
   }, [focus]);
   const toggle = (id: string) => setOpened((old) => { const next = new Set(old); if (!next.delete(id)) next.add(id); return next; });
   const isTaken = (c: string) => rest.taken.has(c);
@@ -119,7 +112,7 @@ export function RequirementsView({ statuses, wholeDegree, genEd, focus, onProfil
     const [taken] = progress(rows, isTaken);
     const open = opened.has(id);
     return (
-      <article key={id} id={`program-${id}`} className="scroll-mt-4 rounded-xl border border-line bg-surface">
+      <motion.article key={id} {...GLIDE} id={`program-${id}`} className="scroll-mt-4 rounded-xl border border-line bg-surface">
         <h2>
           <button onClick={() => toggle(id)} aria-expanded={open} className="flex w-full items-center gap-4 rounded-xl px-6 py-5 text-left">
             <span className="min-w-0 flex-1">
@@ -128,11 +121,11 @@ export function RequirementsView({ statuses, wholeDegree, genEd, focus, onProfil
               {need > 0 && <span className="mt-2.5 block"><Bar taken={taken} filled={filled} need={need} label={`${taken} of ${need} done, ${filled - taken} planned`} /></span>}
             </span>
             {need > 0 && <span className="font-mono text-[12px] text-soft" aria-hidden="true">{taken}/{need}</span>}
-            <ChevronDown size={16} className={cn('shrink-0 text-soft transition-transform', open && 'rotate-180')} />
+            <Chevron open={open} />
           </button>
         </h2>
-        {open && body}
-      </article>
+        <Expand open={open}>{body}</Expand>
+      </motion.article>
     );
   };
   return (

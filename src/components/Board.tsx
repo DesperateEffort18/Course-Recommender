@@ -4,7 +4,7 @@ import { CircleCheck, Plus, TriangleAlert, X } from 'lucide-react';
 import { memo, type ReactNode, type Ref } from 'react';
 import { creditRange, showCredits, type PlanWarning, type Semester } from '../lib/plan';
 import type { Course } from '../lib/types';
-import { Badge, Button, cn, Code, SPRING } from './ui';
+import { Badge, Button, cn, Code, EASE, GLIDE, SPRING } from './ui';
 
 export const TAKEN = 'taken';
 
@@ -37,10 +37,10 @@ const PlannedCard = memo(function PlannedCard({ from, still, onOpen, ...card }: 
   const { setNodeRef, listeners, attributes, isDragging } = useDraggable({ id: `plan:${code}`, data: { code, from } });
   return (
     <motion.li
-      layout layoutId={code} className="group list-none" initial={{ opacity: 0, scale: 0.96 }}
-      animate={{ opacity: isDragging ? 0.35 : 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.12 } }}
+      layout layoutId={code} className="group list-none" initial={{ opacity: 0, scale: 0.98 }}
+      animate={{ opacity: isDragging ? 0.35 : 1, scale: 1 }} exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.12 } }}
       // The dragged card is already where the student put it, so only its neighbours glide.
-      transition={still ? { duration: 0 } : SPRING}
+      transition={still ? { duration: 0 } : EASE}
     >
       <div
         ref={setNodeRef} {...attributes} {...listeners} aria-label={`${code} ${card.course.title}${card.issues.length ? `. ${card.issues.join('. ')}` : ''}`}
@@ -69,8 +69,8 @@ function Column({ id, title, aside, credits, limit, dragging, issues, own, slim,
   const active = dragging && !own;
   const bad = issues.length > 0;
   return (
-    <section
-      ref={setNodeRef} aria-label={title} data-column={id}
+    <motion.section
+      {...GLIDE} ref={setNodeRef} aria-label={title} data-column={id}
       className={cn(
         'relative flex min-h-full shrink-0 snap-start flex-col rounded-lg outline-offset-8 transition-[outline-color]', slim ? 'w-36' : 'w-[74vw] max-w-64 sm:w-64',
         active && (isOver ? 'outline-2' : 'outline-1 outline-dashed'), active && (bad ? 'outline-warn-line' : isOver ? 'outline-edge' : 'outline-line'),
@@ -86,8 +86,8 @@ function Column({ id, title, aside, credits, limit, dragging, issues, own, slim,
           {limit && <motion.div className={cn('h-full rounded-full', credits > limit ? 'bg-amber-500' : 'bg-bar')} initial={false} animate={{ width: `${Math.min(100, (100 * credits) / limit)}%` }} transition={SPRING} />}
         </div>
       </header>
-      <ul className="flex flex-col gap-3">{children}</ul>
-      {footer}
+      <motion.ul {...GLIDE} className="flex flex-col gap-3">{children}</motion.ul>
+      <motion.div {...GLIDE}>{footer}</motion.div>
       <AnimatePresence>
         {active && isOver && (
           <motion.div
@@ -100,7 +100,7 @@ function Column({ id, title, aside, credits, limit, dragging, issues, own, slim,
           </motion.div>
         )}
       </AnimatePresence>
-    </section>
+    </motion.section>
   );
 }
 
@@ -167,7 +167,7 @@ export function Board(props: BoardProps) {
               </Column>
             );
           })}
-          <Button look="ghost" icon={<Plus size={14} />} className="self-start !h-6" onClick={onAddSemester}>Add semester</Button>
+          <motion.div {...GLIDE} className="self-start"><Button look="ghost" icon={<Plus size={14} />} className="!h-6" onClick={onAddSemester}>Add semester</Button></motion.div>
         </div>
       </LayoutGroup>
     </motion.div>

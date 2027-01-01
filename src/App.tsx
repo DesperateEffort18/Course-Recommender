@@ -14,7 +14,7 @@ import { RequirementsView } from './components/RequirementsView';
 import { SaveWork } from './components/SaveWork';
 import { SearchModal } from './components/SearchModal';
 import { Sidebar } from './components/Sidebar';
-import { Bone, Button, CloseButton, cn, ResultBones, Sheet, SPRING, Toast, useMedia } from './components/ui';
+import { Bone, Button, CloseButton, cn, ResultBones, Sheet, SPRING, Toast, useMedia, Drop, Expand } from './components/ui';
 import { programName } from './lib/explain';
 import { creditRange, previewMove, showCredits, type PlanWarning } from './lib/plan';
 import { CourseSearch, type Filters, type Result } from './lib/search';
@@ -251,28 +251,26 @@ function Workspace({ data, programs: programList, search }: { data: CatalogData;
           )}
           <div className="relative" data-more onKeyDown={(e) => e.key === 'Escape' && setMore(false)}>
             <Button look="ghost" icon={<Ellipsis size={17} />} aria-label="More" aria-expanded={more} onClick={() => setMore(!more)} />
-            {more && (
-              <div className="absolute top-full right-0 z-30 mt-1 grid w-52 rounded-xl border border-line bg-surface p-1 shadow-xl">
-                {([
-                  [FileText, 'Download plan (PDF)', savePdf, !hasCourses],
-                  [Link2, 'Copy share link', () => void share(), !planned.size],
-                  [Trash2, 'Clear plan', () => { p.clearPlan(); setToast('Plan cleared', true); }, !planned.size],
-                  [RotateCcw, 'Start over', () => { startOwn(); setToast('Everything was cleared', true); }, p.isEmpty],
-                ] as const).map(([Icon, label, act, off]) => (
-                  <Button key={label} look="ghost" className="!justify-start" icon={<Icon size={14} />} disabled={off} onClick={() => { setMore(false); act(); }}>{label}</Button>
-                ))}
-              </div>
-            )}
+            <Drop open={more} className="top-full right-0 w-52" inner={{ className: 'grid' }}>
+              {([
+                [FileText, 'Download plan (PDF)', savePdf, !hasCourses],
+                [Link2, 'Copy share link', () => void share(), !planned.size],
+                [Trash2, 'Clear plan', () => { p.clearPlan(); setToast('Plan cleared', true); }, !planned.size],
+                [RotateCcw, 'Start over', () => { startOwn(); setToast('Everything was cleared', true); }, p.isEmpty],
+              ] as const).map(([Icon, label, act, off]) => (
+                <Button key={label} look="ghost" className="!justify-start" icon={<Icon size={14} />} disabled={off} onClick={() => { setMore(false); act(); }}>{label}</Button>
+              ))}
+            </Drop>
           </div>
         </header>
 
-        {p.shared && (
-          <div role="status" className="flex flex-wrap items-center gap-3 border-b border-line bg-surface px-6 py-3">
+        <Expand open={!!p.shared}>
+          {p.shared && <div role="status" className="flex flex-wrap items-center gap-3 border-b border-line bg-surface px-6 py-3">
             <p className="flex-1 basis-80 text-[13px]">This link contains a shared plan with {p.shared.plan.reduce((n, s) => n + s.courses.length, 0)} courses. Opening it replaces the plan and programs saved in this browser.</p>
             <Button look="primary" onClick={() => { p.openShared(); go('plan'); }}>Open shared plan</Button>
             <Button onClick={p.dismissShared}>Keep mine</Button>
-          </div>
-        )}
+          </div>}
+        </Expand>
 
         <div className="flex min-h-0 flex-1">
           <motion.aside aria-label="Programs and progress" className="hidden shrink-0 overflow-hidden border-r border-line bg-surface lg:block" initial={false} animate={{ width: collapsed ? FOLDED : SIDEBAR }} transition={SPRING}>
@@ -311,7 +309,7 @@ function Workspace({ data, programs: programList, search }: { data: CatalogData;
               </>
             )}
             {view !== 'plan' && (
-              <div ref={center} className="min-h-0 flex-1 overflow-y-auto pt-2">
+              <motion.div ref={center} layoutScroll className="min-h-0 flex-1 overflow-y-auto pt-2">
                 {view === 'courses' ? (
                   <CatalogView data={data} state={catalog} onState={setCatalog} taken={takenSet} planned={planned} listedIn={p.listedIn} semesters={semesters} onAdd={move} onOpen={open} />
                 ) : view === 'requirements' ? (
@@ -340,7 +338,7 @@ function Workspace({ data, programs: programList, search }: { data: CatalogData;
                     </p>
                   </>
                 )}
-              </div>
+              </motion.div>
             )}
           </main>
         </div>
@@ -392,10 +390,11 @@ function Banner({ p, onBuild, onExample, onStart, onStartOwn }: { p: Planner; on
     : p.planned.size ? []
     : p.choices.length ? ['Your semesters are empty.', <Button key="build" onClick={onBuild}>Build my plan</Button>]
     : ['Pick your majors and minors to get a plan.', <Button key="pick" look="primary" onClick={onStart}>Pick my programs</Button>, <Button key="undecided" onClick={onBuild}>I'm undecided</Button>, p.isEmpty && <Button key="example" look="ghost" onClick={onExample}>Try an example</Button>];
-  if (!text) return null;
   return (
-    <div className="mx-6 mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-line bg-surface py-2.5 pr-2.5 pl-4">
-      <p className="mr-auto text-[13px] text-body">{text}</p>{actions}
-    </div>
+    <Expand open={!!text} className="px-6 pb-4">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-line bg-surface py-2.5 pr-2.5 pl-4">
+        <p className="mr-auto text-[13px] text-body">{text}</p>{actions}
+      </div>
+    </Expand>
   );
 }

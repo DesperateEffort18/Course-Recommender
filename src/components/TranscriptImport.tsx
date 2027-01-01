@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { fileText } from '../lib/pdf';
 import { readTranscript, type Outcome, type Transcript } from '../lib/transcript';
 import type { Course } from '../lib/types';
-import { Button, Code } from './ui';
+import { Button, Code, Disclosure, Expand } from './ui';
 
 interface Props {
   byCode: Map<string, Course>;
@@ -74,15 +74,14 @@ export function TranscriptImport({ byCode, taken, hasPlan, onAdd }: Props) {
       <p className="mt-2 text-[12.5px] text-soft" id="transcript-help">
         In SPIRE, go to Academics, Transcript Request, View Unofficial Transcript, and save it as a PDF. It's read on your device and never uploaded.
       </p>
-      <details className="mt-2">
-        <summary className="w-fit text-[13px] font-medium text-ink">Paste it instead</summary>
+      <Disclosure label="Paste it instead" className="mt-2">
         <textarea className="field mt-2 mb-1.5" aria-label="Transcript text or course codes" rows={3} value={pasted} placeholder="ECON 103, CICS 110, ENGLWRIT 112" onChange={(e) => setPasted(e.target.value)} />
         <Button disabled={!pasted.trim()} onClick={() => review(pasted)}>Find courses</Button>
-      </details>
-      <p className="found mt-2 text-[13px] font-medium" role="status">{message}</p>
+      </Disclosure>
+      <div className="found text-[13px] font-medium" role="status"><Expand open={!!message} className="pt-2">{message}</Expand></div>
 
-      {found && (
-        <div className="review mt-3 grid gap-4 rounded-xl border border-line bg-surface p-4">
+      <Expand open={!!found} className="pt-3">
+        {found && <div className="review grid gap-4 rounded-xl border border-line bg-surface p-4">
           {GROUPS.map(([outcome, title]) => {
             const list = found.courses.filter((c) => c.outcome === outcome);
             return list.length > 0 && (
@@ -111,8 +110,8 @@ export function TranscriptImport({ byCode, taken, hasPlan, onAdd }: Props) {
             <Button look="primary" disabled={!ticked.size} onClick={add}>Add {ticked.size} {ticked.size === 1 ? 'course' : 'courses'}</Button>
             <Button onClick={() => { setFound(null); setMessage(''); }}>Cancel</Button>
           </div>
-        </div>
-      )}
+        </div>}
+      </Expand>
     </div>
   );
 }

@@ -1,10 +1,16 @@
-import { AnimatePresence, motion } from 'framer-motion';
-import { X } from 'lucide-react';
-import { useEffect, useRef, useSyncExternalStore, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { AnimatePresence, motion, PresenceContext, useIsPresent, useReducedMotion, type HTMLMotionProps } from 'framer-motion';
+import { ChevronDown, X } from 'lucide-react';
+import { useContext, useEffect, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
 export const cn = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(' ');
 export const SPRING = { type: 'spring', stiffness: 480, damping: 40 } as const;
+/** For everything that opens, closes or makes room: quick at first, then settling. */
+export const EASE = { duration: 0.22, ease: [0.22, 1, 0.36, 1] } as const;
+/** For rows that should glide when something above them changes size. Only the position, so text is never stretched. */
+export const GLIDE = { layout: 'position', transition: EASE } as const;
+/** EASE, or no movement at all for people who ask their device for less. */
+const useEase = () => (useReducedMotion() ? { duration: 0 } : EASE);
 
 const BUTTONS = {
   primary: 'bg-accent text-white hover:bg-accent-hover disabled:bg-sunken disabled:text-soft',
@@ -76,6 +82,70 @@ export function Ring({ taken, filled, need, size = 44, label }: { taken: number;
     </span>
   );
 }
+
+/** Grows from nothing to its full height, and back. Goes inside an AnimatePresence. */
+export function Collapse({ as = 'div', className, children }: { as?: 'div' | 'li'; className?: string; children: ReactNode }) {
+  const present = useIsPresent();
+  const ease = useEase();
+  const Tag = as === 'li' ? motion.li : motion.div;
+  // Clipped only while it moves, so menus and focus rings can reach past the edge once it's open.
+  const [still, setStill] = useState(useContext(PresenceContext)?.initial === false);
+  return (
+    <Tag
+      inert={!present} className={cn('shrink-0', !(present && still) && 'overflow-hidden')}
+      initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={ease}
+      onAnimationStart={() => setStill(false)} onAnimationComplete={() => setStill(true)}
+    >
+      <motion.div className={cn('flow-root origin-top', className)} initial={{ scale: 0.98 }} animate={{ scale: 1 }} exit={{ scale: 0.98 }} transition={ease}>{children}</motion.div>
+    </Tag>
+  );
+}
+
+export const Expand = ({ open, className, children }: { open: boolean; className?: string; children: ReactNode }) => (
+  <AnimatePresence initial={false}>{open && <Collapse className={className}>{children}</Collapse>}</AnimatePresence>
+);
+
+/** A menu that unrolls over the page. */
+function DropPanel({ className, inner, children }: { className?: string; inner?: HTMLMotionProps<'div'>; children: ReactNode }) {
+  const present = useIsPresent();
+  const ease = useEase();
+  return (
+    <motion.div
+      inert={!present} className={cn('absolute z-30 mt-1 overflow-hidden rounded-xl border border-line bg-surface shadow-xl', className)}
+      initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={ease}
+    >
+      <motion.div {...inner} className={cn('origin-top p-1', inner?.className)} initial={{ scale: 0.98 }} animate={{ scale: 1 }} exit={{ scale: 0.98 }} transition={ease}>{children}</motion.div>
+    </motion.div>
+  );
+}
+
+export const Drop = ({ open, ...panel }: { open: boolean } & Parameters<typeof DropPanel>[0]) => (
+  <AnimatePresence initial={false}>{open && <DropPanel {...panel} />}</AnimatePresence>
+);
+
+export const Chevron = ({ open, size = 16 }: { open: boolean; size?: number }) => (
+  <motion.span className="flex shrink-0 text-soft" initial={false} animate={{ rotate: open ? 180 : 0 }} transition={EASE} aria-hidden="true"><ChevronDown size={size} /></motion.span>
+);
+
+/** A small link that unfolds more below it. */
+export function Disclosure({ label, className, onOpen, children }: { label: string; className?: string; onOpen?: () => void; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={className}>
+      <button type="button" aria-expanded={open} className="flex items-center gap-1 rounded text-[12.5px] font-medium text-ink" onClick={() => { if (!open) onOpen?.(); setOpen(!open); }}>
+        {label}<Chevron open={open} size={13} />
+      </button>
+      <Expand open={open}>{children}</Expand>
+    </div>
+  );
+}
+
+/** Scroll to a section once it has finished opening, since until then there may be nothing to scroll to. */
+export const reveal = (id: string) => {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const timer = setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' }), 1000 * EASE.duration + 30);
+  return () => clearTimeout(timer);
+};
 
 const FOCUSABLE = 'a[href], button:not(:disabled), input:not(:disabled):not([hidden]), select, textarea, summary, [tabindex="0"]';
 
